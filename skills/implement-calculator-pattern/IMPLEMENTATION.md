@@ -18,7 +18,7 @@ module PricingCalculator
 
     private
 
-    def should_calculate? = @order.present? && @order.plan&.active?
+    def should_calculate? = !@order.nil? && @order.plan&.active?
 
     def compute_result(_price)
       raise NotImplementedError, "#{self.class}#compute_result must be implemented"
