@@ -8,8 +8,15 @@ require 'json'
 require 'yaml'
 require 'pathname'
 require 'optparse'
+require 'open3'
 
 class EcosystemValidator
+  REMOVED_SKILLS = %w[
+    skill-router tdd-process refactor-process review-process
+    security-review-process respond-to-review test-planning-process
+  ].freeze
+  # Whole names only: hyphens count as part of a name, so `code-review-process` does not match.
+  REMOVED_SKILL_PATTERN = /(?<![\w-])(?:#{REMOVED_SKILLS.map { |name| Regexp.escape(name) }.join('|')})(?![\w-])/
 
   def initialize(registry_path: nil)
     @workspace_root = File.expand_path('../..', __dir__)
@@ -88,6 +95,10 @@ class EcosystemValidator
     # Check 5: registry.json packs all resolve
     puts "\n--- Check 5: registry.json Manifest Consistency ---"
     errors += validate_registry_manifest
+
+    # Check 6: No references to removed skills outside CHANGELOG and the README Migration table
+    puts "\n--- Check 6: Removed Skill References ---"
+    errors += validate_removed_skill_references
 
     puts "\n========================================="
     if errors.empty?
@@ -297,6 +308,34 @@ class EcosystemValidator
       end
     end
     errors
+  end
+
+  def validate_removed_skill_references
+    root = File.expand_path('..', __dir__)
+    errors = []
+    doc_files(root).each do |relative|
+      next if relative == 'CHANGELOG.md'
+
+      in_migration = false
+      File.foreach(File.join(root, relative)).with_index(1) do |line, number|
+        in_migration = line.start_with?('## Migration') if relative == 'README.md' && line.start_with?('## ')
+        next if in_migration
+
+        line.scan(REMOVED_SKILL_PATTERN).uniq.each do |name|
+          errors << "#{relative}:#{number} references removed skill '#{name}'"
+        end
+      end
+    end
+    errors
+  end
+
+  # Tracked .md/.json files; falls back to a glob when the pack is not a git checkout.
+  def doc_files(root)
+    if File.exist?(File.join(root, '.git'))
+      output, status = Open3.capture2('git', '-C', root, 'ls-files', '-z', '--', '*.md', '*.json')
+      return output.split("\0") if status.success?
+    end
+    Dir.glob('**/*.{md,json}', base: root)
   end
 end
 
