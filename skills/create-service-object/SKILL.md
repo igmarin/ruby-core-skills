@@ -31,7 +31,7 @@ EVERY service object MUST have its test written and validated BEFORE implementat
 The final artifact must include the test command and the failure message
 before implementation. If execution is unavailable, report the gate as blocked;
 expected output cannot substitute for an observed failure.
-See tdd-process for the full gate cycle.
+See code-workflow (behavior change mode) for the full gate cycle.
 ```
 
 ## Core Process
@@ -122,4 +122,4 @@ Load these files only when their specific content is needed:
 | **integrate-api-client** | External API integrations |
 | **implement-calculator-pattern** | Variant-based calculators |
 | **write-tests** | General testing structure |
-| **refactor-process** | Refactoring service objects |
+| **code-workflow** | Refactoring service objects (refactor mode) |

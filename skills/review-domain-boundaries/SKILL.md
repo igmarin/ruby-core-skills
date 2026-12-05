@@ -44,7 +44,7 @@ ALWAYS identify the leaked language or ownership conflict before proposing struc
 
 ### When to Use
 
-- **Next step:** Chain to `model-domain` when a context is clear enough to model tactically, or to `refactor-process` when boundaries need incremental extraction.
+- **Next step:** Chain to `model-domain` when a context is clear enough to model tactically, or to `code-workflow` (refactor mode) when boundaries need incremental extraction.
 
 ### Review Order
 
@@ -118,4 +118,4 @@ Load only when a concrete boundary-leakage example is needed:
 |-------|---------------|
 | **define-domain-language** | When the review is blocked by fuzzy or overloaded terminology |
 | **model-domain** | When a context is clear and needs entities/value objects/services modeled cleanly |
-| **refactor-process** | When the recommended improvement needs incremental extraction instead of a rewrite |
+| **code-workflow** | Refactor mode, when the recommended improvement needs incremental extraction instead of a rewrite |
