@@ -4,23 +4,10 @@
 
 ```ruby
 # lib/money.rb
-class Money
-  attr_reader :amount_cents, :currency
-
-  def initialize(amount_cents, currency = "USD")
-    @amount_cents = Integer(amount_cents)
-    @currency = currency.upcase.freeze
-    freeze
-  end
-
-  def ==(other)
-    other.is_a?(Money) && amount_cents == other.amount_cents && currency == other.currency
-  end
-
-  alias eql? ==
-
-  def hash
-    [amount_cents, currency].hash
+# Data.define (Ruby 3.2+) gives immutability, ==, eql? and hash for free.
+Money = Data.define(:amount_cents, :currency) do
+  def initialize(amount_cents:, currency: "USD")
+    super(amount_cents: Integer(amount_cents), currency: currency.upcase.freeze)
   end
 end
 ```
@@ -35,7 +22,7 @@ end
 # lib/orders/create_order.rb
 module Orders
   class CreateOrder
-    Result = Struct.new(:success?, :order, :errors, keyword_init: true)
+    Result = Data.define(:success?, :order, :errors)
 
     def self.call(**args) = new(**args).call
 
