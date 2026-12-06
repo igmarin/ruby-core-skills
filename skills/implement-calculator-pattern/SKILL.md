@@ -116,7 +116,7 @@ module PricingCalculator
     private
 
     def should_calculate?
-      @entity.present?
+      !@entity.nil?
     end
 
     def compute_result

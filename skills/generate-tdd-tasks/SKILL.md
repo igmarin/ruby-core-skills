@@ -14,7 +14,7 @@ metadata:
   version: 1.0.0
   user-invocable: "true"
   type: "planning"
-  related_skills: [tdd-process, write-yard-docs, review-process, test-planning-process]
+  related_skills: [code-workflow, write-yard-docs]
   related_tiles: [igmarin/agnostic-planning-skills]
 ---
 
@@ -74,7 +74,7 @@ Based on: <prd or requirement source>
 
 ## Guidance Used
 
-- <Skill or convention that guided this breakdown — e.g. tdd-process, test-planning-process, project conventions>
+- <Skill or convention that guided this breakdown — e.g. code-workflow, project conventions>
 - <Specific decisions: why first slice chosen, why certain boundary selected>
 
 ## Relevant Files
@@ -124,9 +124,8 @@ Based on: <prd or requirement source>
 
 | Context | Next Skill |
 |---------|-----------|
-| Executing the TDD loop | **tdd-process** |
-| Choosing the first failing test | **test-planning-process** |
+| Executing the TDD loop | **code-workflow** (behavior change mode) |
 | Documenting public APIs | **write-yard-docs** |
-| Reviewing the final changeset | **review-process** |
+| Reviewing the final changeset | **code-workflow** (review mode) |
 | PRD or requirements source | **create-prd** (agnostic-planning-skills) |
 | Refining individual tickets | **plan-tickets** (agnostic-planning-skills) |

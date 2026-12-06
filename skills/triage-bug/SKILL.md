@@ -42,7 +42,7 @@ Work through each step in order. The final triage output must include all seven 
 4. **Choose the first failing test** → **First failing test to add** and **Exact command to run before the fix**: pick the boundary where the bug is visible to users or operators.
 5. **Define the smallest fix path** → **Smallest safe fix path**: name the likely files and the narrowest behavior change needed to make the test pass.
 6. **Produce a skeleton test** → **Skeleton test**: provide a failing test/spec to run before implementing the fix (see canonical example below).
-7. **Hand off** → **Follow-up skills**: continue through `test-planning-process` → `tdd-process` → implementation skill.
+7. **Hand off** → **Follow-up skills**: continue through `generate-tdd-tasks` → `code-workflow` (behavior change mode) → implementation skill.
 
 *Language: Must be in English unless explicitly requested otherwise.*
 
@@ -93,7 +93,5 @@ See [BOUNDARY_GUIDE.md](./BOUNDARY_GUIDE.md) for the full bug-shape → test-typ
 
 | Skill | When to chain |
 |-------|---------------|
-| **test-planning-process** | To choose the strongest first failing test for the bug |
-| **tdd-process** | To run the TDD loop correctly after the test is chosen |
-| **refactor-process** | When the bug sits inside a risky refactor area and behavior must be preserved first |
-| **review-process** | To review the final bug fix for regressions and missing coverage |
+| **generate-tdd-tasks** | To choose the strongest first failing test for the bug |
+| **code-workflow** | Behavior change mode to run the TDD loop; refactor mode when the bug sits in a risky area and behavior must be preserved first; review mode to check the fix for regressions and missing coverage |

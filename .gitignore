@@ -72,4 +72,6 @@ evals/
 graphify-out/
 repomix-output.xml
 repomix-output.md
-.rs_guard/
+
+# Local skill-scanner output
+/report.json
