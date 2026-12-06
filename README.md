@@ -38,14 +38,13 @@ bash scripts/setup-profile.sh ruby-rails
 
 Run the same command later to update. The script stops before changing anything if a sibling checkout has uncommitted work.
 
-> **Claude Code users:** the script writes to `~/.agents/skills`, but Claude Code reads `~/.claude/skills`. Use Option 2 with `-a claude-code`, which links the skills for you, or link them yourself after running the script:
+> **Claude Code users:** the script writes to `~/.agents/skills`, but Claude Code reads `~/.claude/skills`. Link the skills from the same checkout:
 >
 > ```sh
-> mkdir -p ~/.claude/skills
-> for d in ~/.agents/skills/*/; do
->   n=$(basename "$d"); [ -e ~/.claude/skills/"$n" ] || ln -s "${d%/}" ~/.claude/skills/"$n"
-> done
+> bash scripts/link-claude-skills.sh
 > ```
+>
+> It never overwrites your own copy of a skill or a link to somewhere else; it tells you how to switch instead. Or use Option 2 with `-a claude-code`, which links the skills for you.
 
 ### Option 2: `npx skills`, without cloning
 
@@ -160,9 +159,26 @@ docs/                    maintainer docs
 Run the checks before opening a pull request:
 
 ```sh
-ruby scripts/validate-ecosystem.rb    # registry, cross-pack dependencies, stale skill names
+ruby scripts/validate-ecosystem.rb    # this pack only: registry, SKILL.md files, stale skill names
 bash scripts/validate-evals.sh        # eval scenario metadata
 ruby spec/validate_ecosystem_spec.rb
+```
+
+Without `--registry`, the validator checks only this pack. To also check dependencies and duplicate skill names across packs, clone the sibling repos next to this one and pass a registry file:
+
+```json
+{
+  "packs": {
+    "igmarin/agnostic-planning-skills": { "source": "igmarin/agnostic-planning-skills" },
+    "igmarin/ruby-core-skills": { "source": "igmarin/ruby-core-skills" },
+    "igmarin/rails-agent-skills": { "source": "igmarin/rails-agent-skills" }
+  },
+  "default_stack": ["igmarin/agnostic-planning-skills", "igmarin/ruby-core-skills", "igmarin/rails-agent-skills"]
+}
+```
+
+```sh
+ruby scripts/validate-ecosystem.rb --registry path/to/registry.json
 ```
 
 - Register a new skill in `directory.json` and add it to a group in `skills.sh.json`.
