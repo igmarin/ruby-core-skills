@@ -38,7 +38,7 @@ end
 
 **Finding format:**
 
-```
+```text
 Severity: High
 Contexts: Billing → Fleet
 Leaked term: reservation.update!(status: :invoiced)

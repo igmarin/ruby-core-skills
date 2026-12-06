@@ -26,6 +26,9 @@ jobs:
       - name: Validate eval scenarios
         run: bash scripts/validate-evals.sh
 
+      - name: Lint Markdown
+        run: npx -y markdownlint-cli2@0.24.2 '**/*.md'
+
   validate:
     runs-on: ubuntu-latest
     steps:

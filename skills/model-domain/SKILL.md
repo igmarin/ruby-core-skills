@@ -18,7 +18,6 @@ metadata:
 ---
 # Model Domain
 
-
 ## Quick Reference
 
 | DDD concept | Ruby default | Avoid by default | Typical home |

@@ -13,7 +13,6 @@ metadata:
 ---
 # Triage Bug
 
-
 ## Quick Reference
 
 | Bug shape | Likely first spec/test |
@@ -56,6 +55,7 @@ When the report is an order creation failure visible through `POST /orders`, def
 - **Expected RED:** response is not `422` with `"Out of stock"` yet, or the service raises instead of returning a handled error.
 - **Smallest fix path:** `Orders::CreateOrder` handles the stock guard and returns `{ success: false, error: "Out of stock" }` without creating the order.
 - **Skeleton test:**
+
   ```ruby
   # spec/requests/orders_spec.rb
   RSpec.describe "POST /orders" do
@@ -70,6 +70,7 @@ When the report is an order creation failure visible through `POST /orders`, def
     end
   end
   ```
+
   *Do not replace this example with a pricing, model-only, or class-only scenario unless the bug report points there.*
 
 ### Boundary Guide

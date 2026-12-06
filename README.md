@@ -162,6 +162,7 @@ Run the checks before opening a pull request:
 ruby scripts/validate-ecosystem.rb    # this pack only: registry, SKILL.md files, stale skill names
 bash scripts/validate-evals.sh        # eval scenario metadata
 ruby spec/validate_ecosystem_spec.rb
+npx -y markdownlint-cli2@0.24.2 '**/*.md'
 ```
 
 Without `--registry`, the validator checks only this pack. To also check dependencies and duplicate skill names across packs, clone the sibling repos next to this one and pass a registry file:

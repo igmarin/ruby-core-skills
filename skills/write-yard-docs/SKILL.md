@@ -18,7 +18,6 @@ metadata:
 ---
 # Write YARD Docs
 
-
 Use this skill when documenting Ruby classes and public methods with YARD.
 
 **Core principle:** Every public class and public method has YARD documentation so the contract is clear and tooling can generate API docs.
@@ -58,6 +57,7 @@ Task lists MUST include explicit YARD sub-tasks after implementation.
 ## Tag Examples
 
 ### Class-level
+
 ```ruby
 module AnimalTransfers
   # Responsible for validating and executing animal transfers between shelters.
@@ -66,6 +66,7 @@ module AnimalTransfers
 ```
 
 ### Method-level
+
 ```ruby
 # Performs the transfer and returns a standardized response.
 # @param params [Hash] Transfer parameters
