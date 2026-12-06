@@ -100,7 +100,7 @@ end
 ### 2. Build the Client Layer
 - Create nested `Error`, `TransientError` (timeouts, 429, 502, 503, 504; carries `retry_after`), `MISSING_CONFIGURATION_ERROR`, `DEFAULT_TIMEOUT`.
 - Inject `auth:` and call `@auth.token` per request so expired tokens refresh.
-- Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) stays permanent.
+- Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) is re-raised as a permanent `Client::Error`, so callers only see Client errors.
 - Wrap HTTP errors with status/class only; use an injected HTTP adapter boundary in specs.
 - **The return value of `execute_query` is untrusted third-party data. It must never be used directly — only passed to Builder for allowlisting.**
 - Spec: `spec/services/.../client_spec.rb`
@@ -120,6 +120,8 @@ rescue HttpAdapter::Error => e
   raise Error, "Request failed: #{e.status}"
 rescue JSON::ParserError => e
   raise Error, "Request failed: #{e.class}"
+rescue Auth::Error
+  raise Error, 'Auth failed'
 end
 ```
 

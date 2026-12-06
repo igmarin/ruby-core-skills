@@ -86,7 +86,7 @@ end
 
 ## 2. Client (`client.rb`)
 
-Wraps the project's HTTP adapter. Validates inputs. Parses responses for the Ruby app only. Raises `Client::Error` on failure, or `Client::TransientError` when a retry may succeed. Never logs or returns raw response bodies to the assistant/user. Asks `Auth` for the token on every request so an expired token is refreshed. Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) stays permanent.
+Wraps the project's HTTP adapter. Validates inputs. Parses responses for the Ruby app only. Raises `Client::Error` on failure, or `Client::TransientError` when a retry may succeed. Never logs or returns raw response bodies to the assistant/user. Asks `Auth` for the token on every request so an expired token is refreshed. Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) is re-raised as a permanent `Client::Error`, so callers only see Client errors.
 
 ```ruby
 module ServiceName
@@ -138,6 +138,8 @@ module ServiceName
       raise Error, "Request failed: #{e.status}"
     rescue JSON::ParserError => e
       raise Error, "Request failed: #{e.class}"
+    rescue Auth::Error
+      raise Error, 'Auth failed'
     end
   end
 end
@@ -256,6 +258,15 @@ RSpec.describe ServiceName::Client do
 
       it 'raises the retryable Client::TransientError' do
         expect { client.execute_query('SELECT 1') }.to raise_error(ServiceName::Client::TransientError)
+      end
+    end
+
+    context 'when Auth returns an empty token' do
+      before { allow(auth).to receive(:token).and_raise(ServiceName::Auth::Error, 'Auth failed') }
+
+      it 'raises a permanent Client::Error' do
+        expect { client.execute_query('SELECT 1') }
+          .to raise_error(an_instance_of(ServiceName::Client::Error), 'Auth failed')
       end
     end
 
