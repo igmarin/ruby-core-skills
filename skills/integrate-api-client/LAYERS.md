@@ -227,6 +227,15 @@ RSpec.describe ServiceName::Client do
       end
     end
 
+    context 'when the adapter reports a permanent error (404)' do
+      before { allow(http_adapter).to receive(:post_json).and_raise(HttpAdapter::Error.new(status: 404)) }
+
+      it 'raises Client::Error, not the retryable TransientError' do
+        expect { client.execute_query('SELECT 1') }
+          .to raise_error(an_instance_of(ServiceName::Client::Error))
+      end
+    end
+
     context 'when a network failure occurs' do
       before { allow(http_adapter).to receive(:post_json).and_raise(HttpAdapter::Error) }
 
