@@ -15,7 +15,6 @@ metadata:
 ---
 # Define Domain Language
 
-
 ## Quick Reference
 
 | Topic | Rule |
@@ -41,9 +40,11 @@ ALWAYS flag overloaded or conflicting terms before recommending modeling changes
 ### Process
 
 1. **Collect terms:** Pull candidate nouns, roles, states, events, and actions from the request, PRD, tickets, existing docs, and code names. Scan class and file names across layers:
+
    ```bash
    grep -rhE "^[[:space:]]*(class|module) [A-Z]" lib/ app/ --include="*.rb" | sort
    ```
+
 2. **Group synonyms:** Identify words that appear to mean the same thing and words that are overloaded across multiple meanings.
 3. **Choose canonical terms:** Prefer the clearest business term; keep aliases only as migration notes or search hints.
 4. **Define each term:** Write one short definition, expected invariants, and related concepts.
@@ -72,9 +73,11 @@ When using this skill, return:
    - Likely related context
    - Open questions
 2. **Example structure**:
+
    | Canonical term | Aliases | Definition | Invariant | Context |
    |----------------|---------|------------|-----------|----------|
    | Shipment | Parcel, Package | Physical goods sent to a customer address | Must reference a valid Order | Fulfillment |
+
 3. **Language**: Must be in English unless explicitly requested otherwise.
 
 ## Extended Resources

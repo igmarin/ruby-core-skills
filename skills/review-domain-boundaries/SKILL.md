@@ -19,7 +19,6 @@ metadata:
 ---
 # Review Domain Boundaries
 
-
 ## Quick Reference
 
 | Area | What to check |

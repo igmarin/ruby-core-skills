@@ -20,7 +20,6 @@ metadata:
 
 # Generate TDD Tasks
 
-
 ## Core Process
 
 ### Step 1: Project Detection

@@ -20,7 +20,6 @@ metadata:
 
 # Implement Calculator Pattern
 
-
 One API for the client: `Calculator::Factory.for(entity).calculate`. The factory picks the strategy; NullService handles unknown variants safely.
 
 ## Quick Reference
@@ -48,6 +47,7 @@ into a single verification step.
 ```
 
 **Output requirements per component:**
+
 - Test coverage: Factory, NullService, and every concrete service must cover named variants, inactive plan, nil plan, and unknown variant contexts (or explicitly explain why a context does not apply).
 - End with the calculator test directory command and the broader test suite command when available.
 - Language — English unless explicitly requested otherwise.
@@ -63,7 +63,7 @@ into a single verification step.
 
 ## File Structure
 
-```
+```text
 services/<calculator_name>/
 ├── factory.rb
 ├── base_service.rb
@@ -136,6 +136,7 @@ price = PricingCalculator::Factory.for(order).calculate
 Full BaseService, NullService, and concrete service implementations are in [IMPLEMENTATION.md](IMPLEMENTATION.md). Full test examples are in [TESTING.md](TESTING.md).
 
 **Pitfalls**
+
 | Pitfall | Fix |
 |---------|-----|
 | SERVICE_MAP key mismatch | Keys must match exactly what is stored in the database — typos cause silent NullService fallbacks |

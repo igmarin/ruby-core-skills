@@ -3,6 +3,7 @@
 Use this template to produce a minimal domain mapping for a feature or service.
 
 1) Identify aggregates
+
 - name: (e.g., Order)
 - model: (Ruby class / model)
 - repository: (optional PORO/repository class)
@@ -11,6 +12,7 @@ Use this template to produce a minimal domain mapping for a feature or service.
 - owner: team or owner
 
 2) Identify bounded contexts
+
 - name, path globs, owner
 
 3) Output JSON validated against mapping_schema.json
