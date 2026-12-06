@@ -14,6 +14,14 @@ Nothing here depends on Rails. Rails apps get these skills plus the Rails-specif
 | [rails-agent-skills](https://github.com/igmarin/rails-agent-skills) | Rails features, reviews, migrations, security, jobs, engines. Builds on this pack. |
 | [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills) | `work-router`, which picks the right skill when a request is vague, plus planning skills. Required by this pack. |
 
+```mermaid
+flowchart LR
+  rails["<b>rails-agent-skills</b><br/>Rails-specific skills"]
+  core["<b>ruby-core-skills</b><br/>this repo"]
+  plan["<b>agnostic-planning-skills</b><br/>work-router, planning"]
+  rails -- builds on --> core -- builds on --> plan
+```
+
 The `ruby-rails` profile installs all three.
 
 ## Install
@@ -30,6 +38,15 @@ bash scripts/setup-profile.sh ruby-rails
 
 Run the same command later to update. The script stops before changing anything if a sibling checkout has uncommitted work.
 
+> **Claude Code users:** the script writes to `~/.agents/skills`, but Claude Code reads `~/.claude/skills`. Use Option 2 with `-a claude-code`, which links the skills for you, or link them yourself after running the script:
+>
+> ```sh
+> mkdir -p ~/.claude/skills
+> for d in ~/.agents/skills/*/; do
+>   n=$(basename "$d"); [ -e ~/.claude/skills/"$n" ] || ln -s "${d%/}" ~/.claude/skills/"$n"
+> done
+> ```
+
 ### Option 2: `npx skills`, without cloning
 
 ```sh
@@ -37,7 +54,7 @@ npx skills add igmarin/agnostic-planning-skills -g --skill '*' -a claude-code co
 npx skills add igmarin/ruby-core-skills -g --skill '*' -a claude-code codex -y
 ```
 
-- `-a` takes the agents you use, separated by spaces. Run `npx skills list --agent x` to see the valid IDs.
+- `-a` takes the agents you use, separated by spaces. For the full list of IDs, run `npx skills list --agent x`: the error message lists every valid agent.
 - Replace `'*'` with a name, for example `--skill integrate-api-client`, to install a single skill.
 - `npx skills update -g` refreshes installed skills but never adds new ones. Run `add` again when a new skill ships.
 
@@ -61,6 +78,15 @@ To force a specific skill, name it: "Use `write-yard-docs` on `lib/billing/invoi
 ### `code-workflow` modes
 
 `code-workflow` runs only the mode that matches the request:
+
+```mermaid
+flowchart LR
+  req["Request"] --> mode{"What kind?"}
+  mode -- "new or changed behavior" --> bc["Behavior change<br/>failing test first"]
+  mode -- "same behavior, better shape" --> rf["Refactor<br/>coverage first"]
+  mode -- "diff or feedback" --> rv["Review<br/>findings with file:line"]
+  mode -- "untrusted input, auth" --> sec["Security<br/>trace the boundary"]
+```
 
 | Mode | What happens |
 |---|---|
@@ -89,6 +115,17 @@ Docs, reviews and mechanical changes don't get a test-first step.
 | `implement-calculator-pattern` | Variant-based calculators behind one `Factory.for(entity)` entry point. |
 | `integrate-api-client` | An external API client in five layers (auth, client, fetcher, builder, entity), with expiring tokens, retries on timeouts, 429 and 502–504, and an allowlist for vendor fields. |
 | `write-yard-docs` | YARD docs for public methods: `@param`, `@return` and `@raise`, with examples where they help. |
+
+How the `integrate-api-client` layers pass data. Vendor responses stay untrusted until the Builder keeps only allowlisted fields:
+
+```mermaid
+flowchart LR
+  api[("Vendor API")] -->|"raw JSON (untrusted)"| client["Client<br/>errors classified:<br/>transient or permanent"]
+  auth["Auth<br/>cached, expiring token"] -->|token| client
+  client --> fetcher["Fetcher<br/>retries with backoff"]
+  fetcher --> builder["Builder<br/>allowlist ATTRIBUTES"]
+  builder -->|"safe fields only"| entity["Entity<br/>.find / .search"]
+```
 
 ### Workflow
 
