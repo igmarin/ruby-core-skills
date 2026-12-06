@@ -24,7 +24,7 @@ metadata:
 | DDD concept | Ruby default | Avoid by default | Typical home |
 |-------------|---------------------|------------------|--------------|
 | Entity | Plain class when persisted identity matters | Extra wrapper object with no added meaning | `models/` or project namespace |
-| Value object | `Data.define` (Ruby 3.2+) or PORO — immutable, equality by value | Shoving logic into helpers or primitives | `models/` or near the domain |
+| Value object | `Data.define` (Ruby 3.2+) or PORO — equality by value; `Data` is only shallowly immutable, so dup and freeze mutable members (strings, arrays) in `initialize` | Shoving logic into helpers or primitives | `models/` or near the domain |
 | Aggregate root | The class that guards invariants and is the single entry point | Splitting invariants across multiple models/classes | `models/` or project namespace |
 | Domain service | PORO for behavior spanning multiple entities | Arbitrary model chosen just to hold code | `services/` |
 | Application service | Orchestrator for one use case | Fat controllers, callback chains, or leaking rules | `services/` |

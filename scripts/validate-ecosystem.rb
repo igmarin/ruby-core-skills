@@ -318,7 +318,7 @@ class EcosystemValidator
 
       in_migration = false
       File.foreach(File.join(root, relative)).with_index(1) do |line, number|
-        in_migration = line.start_with?('## Migration') if relative == 'README.md' && line.start_with?('## ')
+        in_migration = line.strip == '## Migration' if relative == 'README.md' && line.start_with?('## ')
         next if in_migration
 
         line.scan(REMOVED_SKILL_PATTERN).uniq.each do |name|
@@ -333,7 +333,8 @@ class EcosystemValidator
   def doc_files(root)
     if File.exist?(File.join(root, '.git'))
       output, status = Open3.capture2('git', '-C', root, 'ls-files', '-z', '--', '*.md', '*.json')
-      return output.split("\0") if status.success?
+      # Skip tracked files deleted in the working tree so the audit reports instead of aborting.
+      return output.split("\0").select { |path| File.file?(File.join(root, path)) } if status.success?
     end
     Dir.glob('**/*.{md,json}', base: root)
   end

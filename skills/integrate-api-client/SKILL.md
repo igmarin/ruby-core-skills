@@ -78,23 +78,29 @@ Apply the **Test Gate Cycle** to every layer before writing its implementation.
 # Adapter contract: returns { token: String, expires_in: Integer (seconds) }.
 # `now` and `blank?` are private helpers (see LAYERS.md).
 def token
-  return @token if @token && now < @expires_at
+  @mutex.synchronize do # one refresh at a time; token and expiry change together
+    return @token if @token && now < @expires_at
 
-  response = @auth_adapter.fetch_token(
-    client_id: @client_id,
-    client_secret: @client_secret,
-    timeout: @timeout
-  )
-  raise Error, 'Auth failed' if blank?(response[:token])
+    requested_at = now # count fetch time against the lifetime
+    response = @auth_adapter.fetch_token(
+      client_id: @client_id,
+      client_secret: @client_secret,
+      timeout: @timeout
+    )
+    raise Error, 'Auth failed' if blank?(response[:token])
 
-  @expires_at = now + Integer(response.fetch(:expires_in)) - EXPIRY_MARGIN_IN_SECONDS
-  @token = response[:token]
+    lifetime = Integer(response.fetch(:expires_in))
+    # Margin is capped at half the lifetime so short-lived tokens still cache.
+    @expires_at = requested_at + lifetime - [EXPIRY_MARGIN_IN_SECONDS, lifetime / 2.0].min
+    @token = response[:token]
+  end
 end
 ```
 
 ### 2. Build the Client Layer
-- Create nested `Error`, `TransientError` (timeouts, 429, 5xx; carries `retry_after`), `MISSING_CONFIGURATION_ERROR`, `DEFAULT_TIMEOUT`.
+- Create nested `Error`, `TransientError` (timeouts, 429, 502, 503, 504; carries `retry_after`), `MISSING_CONFIGURATION_ERROR`, `DEFAULT_TIMEOUT`.
 - Inject `auth:` and call `@auth.token` per request so expired tokens refresh.
+- Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) stays permanent.
 - Wrap HTTP errors with status/class only; use an injected HTTP adapter boundary in specs.
 - **The return value of `execute_query` is untrusted third-party data. It must never be used directly — only passed to Builder for allowlisting.**
 - Spec: `spec/services/.../client_spec.rb`

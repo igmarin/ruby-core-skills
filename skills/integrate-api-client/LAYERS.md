@@ -52,21 +52,27 @@ module ServiceName
       @timeout       = timeout
       @token         = nil
       @expires_at    = nil
+      @mutex         = Mutex.new
     end
 
     # Adapter contract: returns { token: String, expires_in: Integer (seconds) }.
     def token
-      return @token if @token && now < @expires_at
+      @mutex.synchronize do # one refresh at a time; token and expiry change together
+        return @token if @token && now < @expires_at
 
-      response = @auth_adapter.fetch_token(
-        client_id: @client_id,
-        client_secret: @client_secret,
-        timeout: @timeout
-      )
-      raise Error, 'Auth failed' if blank?(response[:token])
+        requested_at = now # count fetch time against the lifetime
+        response = @auth_adapter.fetch_token(
+          client_id: @client_id,
+          client_secret: @client_secret,
+          timeout: @timeout
+        )
+        raise Error, 'Auth failed' if blank?(response[:token])
 
-      @expires_at = now + Integer(response.fetch(:expires_in)) - EXPIRY_MARGIN_IN_SECONDS
-      @token = response[:token]
+        lifetime = Integer(response.fetch(:expires_in))
+        # Margin is capped at half the lifetime so short-lived tokens still cache.
+        @expires_at = requested_at + lifetime - [EXPIRY_MARGIN_IN_SECONDS, lifetime / 2.0].min
+        @token = response[:token]
+      end
     end
 
     private
@@ -80,7 +86,7 @@ end
 
 ## 2. Client (`client.rb`)
 
-Wraps the project's HTTP adapter. Validates inputs. Parses responses for the Ruby app only. Raises `Client::Error` on failure, or `Client::TransientError` when a retry may succeed. Never logs or returns raw response bodies to the assistant/user. Asks `Auth` for the token on every request so an expired token is refreshed.
+Wraps the project's HTTP adapter. Validates inputs. Parses responses for the Ruby app only. Raises `Client::Error` on failure, or `Client::TransientError` when a retry may succeed. Never logs or returns raw response bodies to the assistant/user. Asks `Auth` for the token on every request so an expired token is refreshed. Auth adapter contract: raise `HttpAdapter::Error` (timeouts with `status` nil), so token failures inside `execute_query` get the same transient/permanent classification; `Auth::Error` (empty token) stays permanent.
 
 ```ruby
 module ServiceName
@@ -91,7 +97,7 @@ module ServiceName
 
     class Error < StandardError; end
 
-    # Timeouts, 429 and 5xx. `retry_after` is the vendor's Retry-After in seconds, or nil.
+    # Timeouts, 429, 502, 503 and 504 (500 is treated as permanent). `retry_after` is the vendor's Retry-After in seconds, or nil.
     class TransientError < Error
       attr_reader :retry_after
 
@@ -173,7 +179,7 @@ module ServiceName
 
     def retry_delay(error, attempts)
       delay = error.retry_after || RETRY_DELAY_IN_SECONDS * 2**(attempts - 1)
-      [delay, MAX_RETRY_DELAY_IN_SECONDS].min
+      delay.clamp(0, MAX_RETRY_DELAY_IN_SECONDS) # vendor value: never negative, never above the cap
     end
   end
 end
