@@ -13,7 +13,7 @@ description: >
   Trigger words: strategy pattern, factory pattern, null object pattern, variant calculator,
   dispatch table, SERVICE_MAP, no-op fallback.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   user-invocable: "true"
   origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
@@ -68,8 +68,8 @@ services/<calculator_name>/
 ├── factory.rb
 ├── base_service.rb
 ├── null_service.rb
-├── standard_service.rb
-├── premium_service.rb
+├── standard_pricing_service.rb
+├── premium_pricing_service.rb
 ```
 
 ## Minimal Inline Implementation
@@ -79,8 +79,8 @@ services/<calculator_name>/
 module PricingCalculator
   class Factory
     SERVICE_MAP = {
-      "standard" => StandardService,
-      "premium"  => PremiumService
+      "standard" => StandardPricingService,
+      "premium"  => PremiumPricingService
     }.freeze
 
     def self.for(entity)
@@ -133,7 +133,7 @@ end
 price = PricingCalculator::Factory.for(order).calculate
 ```
 
-Full implementations for all components including multi-variant expansion are in [IMPLEMENTATION.md](IMPLEMENTATION.md). Full test examples are in [TESTING.md](TESTING.md).
+Full BaseService, NullService, and concrete service implementations are in [IMPLEMENTATION.md](IMPLEMENTATION.md). Full test examples are in [TESTING.md](TESTING.md).
 
 **Pitfalls**
 | Pitfall | Fix |
@@ -145,9 +145,9 @@ Full implementations for all components including multi-variant expansion are in
 
 ## Further Reading
 
-- [assets/examples.md](assets/examples.md) — Additional worked examples showing alternative domain contexts (e.g., discount calculators, shipping calculators) using the same pattern.
-- [IMPLEMENTATION.md](IMPLEMENTATION.md) — Full Ruby implementations for every component (Factory, BaseService, NullService, Concrete Service), module naming conventions, and multi-variant expansion guidance.
-- [TESTING.md](TESTING.md) — Full RSpec/Minitest examples covering all variant contexts (named variants, inactive plan, nil plan, unknown variant) for Factory, NullService, and concrete services.
+- [assets/examples.md](assets/examples.md) — Shipping-calculator usage, NullService fallback, and the required verification shape.
+- [IMPLEMENTATION.md](IMPLEMENTATION.md) — Full Ruby implementations of BaseService, NullService, and a concrete service; the Factory is in Minimal Inline Implementation above.
+- [TESTING.md](TESTING.md) — Full RSpec examples covering all variant contexts (named variants, inactive plan, nil plan, unknown variant) for Factory, NullService, and concrete services.
 
 ## Integration
 

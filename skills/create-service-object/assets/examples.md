@@ -8,7 +8,7 @@ result = AnimalTransfers::TransferService.call(source_shelter_id: 1, target_shel
 if result[:success]
   render json: result[:response], status: :ok
 else
-  render json: { error: result[:response][:error][:message] }, status: :unprocessable_entity
+  render json: { error: result[:response][:error][:message] }, status: :unprocessable_content
 end
 ```
 
@@ -18,7 +18,7 @@ end
 result = UserCreationService.call(params)
 return result unless result[:success]
 
-workspace_result = WorkspaceSetupService.call(user_id: result[:response][:user].id)
+workspace_result = WorkspaceSetupService.call(user_id: result[:response][:user][:id])
 return workspace_result unless workspace_result[:success]
 
 { success: true, response: { user: result[:response][:user], workspace: workspace_result[:response][:workspace] } }
