@@ -249,6 +249,24 @@ RSpec.describe ServiceName::Client do
         expect { client.execute_query('SELECT 1') }.to raise_error(ServiceName::Client::TransientError)
       end
     end
+
+    # Token fetch runs inside #execute_query, so auth failures share the adapter's classification.
+    context 'when fetching the token times out' do
+      before { allow(auth).to receive(:token).and_raise(HttpAdapter::Error.new(status: nil)) }
+
+      it 'raises the retryable Client::TransientError' do
+        expect { client.execute_query('SELECT 1') }.to raise_error(ServiceName::Client::TransientError)
+      end
+    end
+
+    context 'when the token endpoint rejects the credentials (401)' do
+      before { allow(auth).to receive(:token).and_raise(HttpAdapter::Error.new(status: 401)) }
+
+      it 'raises Client::Error without retrying' do
+        expect { client.execute_query('SELECT 1') }
+          .to raise_error(an_instance_of(ServiceName::Client::Error))
+      end
+    end
   end
 
   describe '.new' do
