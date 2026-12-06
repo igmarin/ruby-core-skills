@@ -54,4 +54,4 @@ def discount_for(tier)
 end
 ```
 
-See **apply-code-conventions** for the full rationale and non-documentation triggers.
+In a Rails app, `apply-code-conventions` from rails-agent-skills has the full rationale and non-documentation triggers.

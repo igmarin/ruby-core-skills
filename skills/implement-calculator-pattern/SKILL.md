@@ -153,5 +153,5 @@ Full BaseService, NullService, and concrete service implementations are in [IMPL
 
 | Skill | When to chain |
 |-------|---------------|
-| **write-tests** | For writing spec files |
+| **code-workflow** (Behavior change) | For writing the specs test-first |
 | **create-service-object** | For naming conventions, YARD docs, and `frozen_string_literal` baseline |
