@@ -30,7 +30,7 @@ DO NOT guess at fixes without a reproduction path.
 1. Reproduce the bug.
 2. Choose the right failing test boundary.
 3. Plan the smallest safe repair.
-Run the failing test and confirm it fails for the expected reason before changing code.
+4. Run the failing test and confirm it fails for the expected reason before changing code.
 ```
 
 ## Core Process
