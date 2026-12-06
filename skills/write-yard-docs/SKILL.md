@@ -93,4 +93,4 @@ Load these files only when their specific content is needed:
 |-------|----------------|
 | **create-service-object** | After implementing a service object |
 | **integrate-api-client** | Documenting API client layers (Auth, Client, Fetcher, Builder) |
-| **code-review** | Verifying public interfaces are documented |
+| **code-workflow** (Review) | Verifying public interfaces are documented |
