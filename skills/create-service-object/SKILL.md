@@ -121,5 +121,4 @@ Load these files only when their specific content is needed:
 | **write-yard-docs** | Writing/reviewing inline docs |
 | **integrate-api-client** | External API integrations |
 | **implement-calculator-pattern** | Variant-based calculators |
-| **write-tests** | General testing structure |
-| **code-workflow** | Refactoring service objects (refactor mode) |
+| **code-workflow** | Test-first changes (behavior change mode) or refactoring service objects (refactor mode) |
