@@ -5,8 +5,9 @@ Purpose: Comprehensive reference skeleton showing all conventions. Use `template
 ## Standard service (with transaction, validation, YARD)
 
 ```ruby
-# DomainError is the project-defined recoverable business error.
 # frozen_string_literal: true
+
+# DomainError is the project-defined recoverable business error.
 
 module ModuleName
   class ServiceName

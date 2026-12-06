@@ -13,7 +13,7 @@ description: >
   service object, .call pattern, services, service module, response hash, success/response shape,
   YARD on self.call, service skeleton, module README, orchestrator.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   user-invocable: "true"
   origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
@@ -89,6 +89,8 @@ When no instance state is needed, use ONLY class methods — no `initialize`, no
 
 ```ruby
 class Orders::QuantityValidator
+  INVALID_QUANTITY = 'Quantity must be positive'
+
   def self.call(quantity:)
     return { success: false, response: { error: { message: INVALID_QUANTITY } } } unless quantity.positive?
 

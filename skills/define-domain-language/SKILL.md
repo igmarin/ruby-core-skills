@@ -9,7 +9,7 @@ description: >
   bounded context naming, what should we call this, terminology alignment, DDD glossary,
   naming inconsistency.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   user-invocable: "true"
   origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
@@ -42,7 +42,7 @@ ALWAYS flag overloaded or conflicting terms before recommending modeling changes
 
 1. **Collect terms:** Pull candidate nouns, roles, states, events, and actions from the request, PRD, tickets, existing docs, and code names. Scan class and file names across layers:
    ```bash
-   grep -rh "^class \|^module " lib/ app/ --include="*.rb" | sort
+   grep -rhE "^[[:space:]]*(class|module) [A-Z]" lib/ app/ --include="*.rb" | sort
    ```
 2. **Group synonyms:** Identify words that appear to mean the same thing and words that are overloaded across multiple meanings.
 3. **Choose canonical terms:** Prefer the clearest business term; keep aliases only as migration notes or search hints.

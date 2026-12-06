@@ -3,20 +3,16 @@
 1) Factory usage example (Ruby)
 
 ```ruby
-calculator = StrategyFactory.for(account: account)
-result = calculator.calculate(amount: 1000)
+calculator = ShippingCalculator::Factory.for(shipment)
+cost = calculator.calculate
 ```
 
-2) Null calculator behavior
+2) Null service behavior
 
-NullCalculator returns zeroed results and never raises, safe to use as fallback:
+`ShippingCalculator::NullService#calculate` returns `nil` and never raises, so callers handle the no-op case with a nil check.
 
-```
-{ value: 0, breakdown: {}, warnings: [] }
-```
-
-3) Lookup order
-- The factory tries strategies in `lookup_order` and falls back to `null_calculator` if none match.
+3) Lookup
+- The factory looks up the variant in `SERVICE_MAP` with `fetch(variant, NullService)`; an unknown or missing variant falls back to `NullService`.
 
 1) Required verification shape
 - Factory, BaseService, NullService, and concrete services each get their own RED command and GREEN checkpoint.

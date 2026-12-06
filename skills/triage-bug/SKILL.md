@@ -7,7 +7,7 @@ description: >
   produces a minimal fix plan. Trigger words: debug, broken, error, regression,
   stack trace, failing test, bug report, Ruby bug, Rails error, .rb file broken.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   user-invocable: "true"
   origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
@@ -30,6 +30,7 @@ DO NOT guess at fixes without a reproduction path.
 1. Reproduce the bug.
 2. Choose the right failing test boundary.
 3. Plan the smallest safe repair.
+4. Run the failing test and confirm it fails for the expected reason before changing code.
 ```
 
 ## Core Process
@@ -51,7 +52,7 @@ Work through each step in order. The final triage output must include all seven 
 When the report is an order creation failure visible through `POST /orders`, default to the request boundary first:
 
 - **First failing test:** `spec/requests/orders_spec.rb` (or `test/integration/orders_test.rb`)
-- **Command:** `bundle exec rspec spec/requests/orders_spec.rb` (or `bundle exec ruby test/integration/orders_test.rb`)
+- **Command:** `bundle exec rspec spec/requests/orders_spec.rb` (or `bundle exec ruby -Itest test/integration/orders_test.rb`)
 - **Expected RED:** response is not `422` with `"Out of stock"` yet, or the service raises instead of returning a handled error.
 - **Smallest fix path:** `Orders::CreateOrder` handles the stock guard and returns `{ success: false, error: "Out of stock" }` without creating the order.
 - **Skeleton test:**
@@ -59,7 +60,7 @@ When the report is an order creation failure visible through `POST /orders`, def
   # spec/requests/orders_spec.rb
   RSpec.describe "POST /orders" do
     context "when product is out of stock" do
-      let(:product) { Product.new(stock: 0) }
+      let(:product) { Product.create!(stock: 0) }
 
       it "returns 422 with an error message" do
         post "/orders", params: { product_id: product.id, quantity: 1 }
@@ -69,7 +70,7 @@ When the report is an order creation failure visible through `POST /orders`, def
     end
   end
   ```
-  *For a Minitest equivalent, see [assets/examples.md](assets/examples.md). Do not replace this example with a pricing, model-only, or class-only scenario unless the bug report points there.*
+  *Do not replace this example with a pricing, model-only, or class-only scenario unless the bug report points there.*
 
 ### Boundary Guide
 

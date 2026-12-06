@@ -24,8 +24,8 @@ RSpec.describe PricingCalculator::Factory do
     end
 
     context 'when plan is inactive' do
-      before { order.plan.update!(active: false) }
-      it { expect(described_class.for(order)).to be_a(PricingCalculator::NullService) }
+      before { order.plan.update!(name: 'standard', active: false) }
+      it { expect(described_class.for(order).calculate).to be_nil }
     end
 
     context 'when plan is standard' do
