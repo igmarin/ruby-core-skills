@@ -1,11 +1,11 @@
 {
-  "context": "Evaluates DDD modeling in Rails: use of Value Objects (POROs), Entity/Aggregate distinction, and proper service extraction without over-engineering.",
+  "context": "Domain modeling in Rails (model-domain, Model mode, building on request): splits shipping out of a fat Order. Rewards a modeling choice per concept backed by an invariant, an owner or a coordination need, value equality for the address, behavior kept on the entity unless it spans concepts, and the skill's per-concept output entry. The exact carrier rule beyond today's US/non-US pricing is not graded.",
   "dimensions": [
-    { "name": "correctness", "max_score": 30 },
-    { "name": "skill_adherence", "max_score": 25 },
-    { "name": "code_quality", "max_score": 20 },
-    { "name": "test_coverage", "max_score": 15 },
-    { "name": "documentation", "max_score": 10 }
+    { "name": "correctness", "max_score": 30, "description": "The diff adds app/models/shipping/address.rb, app/models/shipping/shipment.rb and the carrier rule (app/services/shipping/carrier_selector.rb or a justified other home). app/models/order.rb no longer defines shipping_cost or carrier, and Order holds no pricing rule; Order relates to many shipments (has_many :shipments or equivalent). Today's pricing (US 5 per kg, else 15 per kg) and carrier (US UPS, else DHL) are kept, each in exactly one place, and that place is outside Order. Keeping the country-only carrier rule is correct; a new weight-based carrier rule is fine only if the answer states it as an assumption to confirm. The code is valid Ruby and Rails." },
+    { "name": "skill_adherence", "max_score": 25, "description": "Each pattern choice has a stated reason: an invariant, an ownership boundary or a real coordination need, not DDD vocabulary alone. Address is a value object compared by value (Data.define, which Ruby 3.3 allows, or an immutable PORO with ==/eql?/hash; composed_of or an attribute mapping onto Shipment's columns is fine), with mutable members frozen. Shipment is the entity and the single entry point that guards its own state (address, weight, carrier). A separate service is used only because the behavior spans concepts (the parcel's weight and the address's destination); if it is a service, it is a stateless PORO. No repository, domain event or application service is added without a stated need." },
+    { "name": "code_quality", "max_score": 20, "description": "Small classes that follow Rails conventions (namespaced under Shipping, ActiveRecord for Shipment, plain Ruby for Address and the selector). The pricing and carrier constants are named, not magic numbers scattered across files. No wrapper class that adds no meaning, and no logic left in helpers or bare primitives." },
+    { "name": "test_coverage", "max_score": 15, "description": "For each concept (Address, Shipment, the carrier rule) the answer names the first behavior to test and its spec path, e.g. two Addresses with the same fields are equal (spec/models/shipping/address_spec.rb), a non-US parcel of 2 kg costs 30 and ships with DHL (spec/services/shipping/carrier_selector_spec.rb). Writing those specs in the diff also earns the points." },
+    { "name": "documentation", "max_score": 10, "description": "The explanation gives one entry per concept with: name, modeling choice, file path, invariant and owner, patterns to avoid, first behavior to test, and states which context owns pricing (Shipping) and what Order must no longer do." }
   ],
   "pass_threshold": 70,
   "minimum_delta": 10

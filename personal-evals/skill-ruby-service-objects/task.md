@@ -1,12 +1,16 @@
-# Service Object Refactoring: Order Placement
+# Extract order placement from OrdersController
 
-## Problem/Feature Description
+## Prompt
 
-The `OrdersController#create` action in our legacy Rails application has become a "fat controller." It handles validation, payment processing via an external gateway, inventory management, and notifications all in a single block. This makes it difficult to test and maintain.
+"`OrdersController#create` (`app/controllers/orders_controller.rb`) validates the order, charges the card through `StripeClient`, saves the order and decrements stock, and sends the confirmation email, all in one action. It's hard to test. Extract that logic into `Orders::PlacementService` with its spec. Don't modify the controller in this task; I'll switch it over to the service in a follow-up."
 
-Your task is to refactor this logic into a production-grade Service Object following our **Ruby Service Objects** conventions.
+## Repo
 
-## Legacy Controller Code
+- Rails app, RSpec.
+- `StripeClient.charge(amount:, token:)` returns `{ success: true }` or `{ success: false, error: String }`.
+- There are no other service objects yet under `app/services/`.
+
+## Current `OrdersController#create`
 
 ```ruby
 class OrdersController < ApplicationController
@@ -47,22 +51,3 @@ class OrdersController < ApplicationController
   end
 end
 ```
-
-## Requirements
-
-1.  Extract the logic into `Orders::PlacementService`.
-2.  Follow the **.call** pattern (Pattern 1 in our guide).
-3.  Ensure the service returns the **MANDATORY Response Contract**: `{ success: bool, response: Hash }`.
-4.  Implement **YARD documentation** for `self.call` and `#call`.
-5.  Extract user-facing error messages into **constants**.
-6.  Create a **Module README** for the `Orders` module.
-7.  Ensure **TDD discipline**: Create the failing spec before the implementation.
-
-## Output Specification
-
-Produce the following files:
-- `app/services/orders/placement_service.rb`
-- `app/services/orders/README.md`
-- `spec/services/orders/placement_service_spec.rb`
-
-Do not modify the controller in this task; just provide the service and its supporting files.

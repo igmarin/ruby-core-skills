@@ -1,0 +1,11 @@
+platform :ios, "16.0"
+
+target "App" do
+  use_frameworks!
+
+  pod "Alamofire", "~> 5.9"
+
+  target "AppTests" do
+    inherit! :search_paths
+  end
+end
