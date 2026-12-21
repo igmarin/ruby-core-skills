@@ -1,10 +1,14 @@
 # Skill descriptions
 
-The description helps the host choose a skill; it is not a second prompt body.
+Rules for the `description` field in a skill's `SKILL.md` frontmatter, for anyone adding or editing a skill in this repo.
 
-- One sentence that starts with `Use when ...`, 300 characters or fewer.
-- Name the task and trigger. Do not copy the process, rules or gates into it.
+The agent reads only the descriptions to decide which skill to load. The description is a trigger, not a second copy of the instructions.
+
+- One sentence that starts with `Use when`.
+- 300 characters or fewer. No script checks this, so count by hand.
+- Name the task and the files or words that trigger it.
+- Leave out process steps, rules and gates. Those belong in the `SKILL.md` body.
 - No "MANDATORY" or "ALWAYS".
-- Put rules and examples in `SKILL.md`, and long material in opt-in `references/` or `assets/`.
+- Long examples and templates go in the skill's `references/` or `assets/`, which the agent opens only when the body points to them.
 
-Run `ruby scripts/validate-ecosystem.rb` after changing registry metadata.
+After changing a description or `directory.json`, run `ruby scripts/validate-ecosystem.rb`.
