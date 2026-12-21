@@ -39,7 +39,7 @@ This card owns the one service result contract for Ruby and Rails code. If the p
 | Batch | Many items, partial success allowed | Per-item rescue; `response: { successful: [], failed: [] }` |
 | Class-only | No instance state (validators, formatters) | Class methods only, no `initialize` |
 | Orchestrator | Several sub-services in order | Return the first failed sub-result; no rescue of its own |
-| Calculator | Several variants of one calculation | `Factory.for(entity).calculate`; see `references/calculator.md` |
+| Calculator | Several variants of one calculation | `Factory.for(entity).calculate` returns a number or `nil`, not the result contract. When a caller needs the contract (an exposed use case, an error to report), wrap it in a Standard service. See `references/calculator.md` |
 
 ```ruby
 # DomainError is the project-defined recoverable error.

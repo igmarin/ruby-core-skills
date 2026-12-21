@@ -49,7 +49,7 @@ Use when terms are fuzzy, or one word means two things.
 2. Group synonyms. Flag overloaded words; they often mark two bounded contexts.
 3. Pick one canonical business term per concept. Keep aliases only as migration notes.
 4. Output one table: canonical term, aliases, definition, invariant, context, open question.
-5. Rename code toward the canonical term in small steps, not in one large PR.
+5. Recommend renames toward the canonical term, in small steps rather than one large PR. Rename code only when the user asks to build.
 
 Example: `Customer`, `Client` and `Account` used interchangeably. `Customer` is canonical, `Client` is a legacy alias, and `Account` is split because it means login credentials in Auth and a billing record in Finance.
 

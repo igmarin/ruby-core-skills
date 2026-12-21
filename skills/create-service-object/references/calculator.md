@@ -4,6 +4,17 @@ Use when one calculation has several variants (per plan, carrier, region) and ca
 
 Callers use only `Factory.for(entity).calculate`. The factory picks the variant service. Unknown or missing variants get `NullService`, which returns `nil` and never raises.
 
+Calculators are the one exception to the service result contract: `calculate` returns a number or `nil`. When a caller needs `{ success:, response: }`, wrap the call in a Standard service:
+
+```ruby
+def call
+  total = PricingCalculator::Factory.for(@order).calculate
+  return { success: false, response: { error: { message: NOT_PRICEABLE } } } if total.nil?
+
+  { success: true, response: { total: total } }
+end
+```
+
 | Component | Job |
 |-----------|-----|
 | `Factory` | Look up the variant in `SERVICE_MAP`; fall back to `NullService` |

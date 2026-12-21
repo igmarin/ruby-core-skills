@@ -14,7 +14,9 @@ Breaking: the next release is 3.0.0 (`directory.json` version bumped). Process m
 - `ruby-baseline`: house rules for plain Ruby and gems (versions from `Gemfile.lock`/gemspec, first-test boundary table, one RSpec style, YARD rules, tagged notes). Overflow in `references/yard.md`.
 - `create-service-object/references/calculator.md`: the calculator pattern, with one consistent Factory, BaseService, NullService and specs (nil entity now handled).
 - `model-domain/references/boundaries.md`: leak search, ownership-direction table and the Billing/Fleet example.
-- Validator: removed 3.0.0 skill names fail Check 6 outside CHANGELOG and the README Migration table.
+- Validator: removed 3.0.0 skill names fail Check 6 outside CHANGELOG and the README Migration table. In a git checkout it scans tracked `.md` and `.json` files only (outside one, every `.md` and `.json`); it does not see untracked files or YAML.
+- `create-service-object`: calculators are documented as the one exception to the result contract, with a Standard-service wrapper when a caller needs it.
+- `model-domain`: glossary work recommends renames; code is renamed only when the user asks to build.
 
 ### Changed
 
