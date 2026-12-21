@@ -1,0 +1,7 @@
+{
+  "id": "ruby-baseline-fastlane-ios",
+  "target_type": "skill",
+  "target_name": "ruby-baseline",
+  "context_mode": "skill_bundle_xml",
+  "requires_companion_resources": true
+}

@@ -14,32 +14,9 @@
 def self.call(params)
 ```
 
-## Advanced tags
+## yard stats
 
-```ruby
-# @abstract Subclasses return the queue name.
-# @return [String]
-def queue_name = raise(NotImplementedError)
-
-# @deprecated Use {NewService.call}. Removed in 3.0.
-def old_method; end
-
-# @api private
-def internal_reset!; end
-
-# @yield [record] each result
-# @yieldparam record [User]
-# @yieldreturn [void]
-def each_result(&block); end
-
-# @overload find(id)
-#   @param id [Integer]
-#   @return [User]
-# @overload find(ids)
-#   @param ids [Array<Integer>]
-#   @return [Array<User>]
-def find(id_or_ids); end
-```
+A `@since` on a parent makes undocumented children look documented in `yard stats --list-undoc`; read those children.
 
 ## Tagged notes
 
@@ -48,7 +25,7 @@ Tagged notes explain the why that the contract cannot. They sit next to the code
 | Trigger | Tag |
 |---------|-----|
 | Business-rule constant (rate, cap, threshold) | `NOTE:` with the rule's source or owner |
-| Deferred work or known shortcut | `TODO:` with ticket or next step |
+| Deferred work or known shortcut | `TODO(owner, TICKET):` with the next step |
 | Workaround for a bug or external limit | `HACK:` or `FIXME:` with the upstream issue |
 | Measured performance trade-off | `OPTIMIZE:` with the measurement |
 
@@ -60,7 +37,7 @@ Tagged notes explain the why that the contract cannot. They sit next to the code
 # NOTE: 50% cap set by pricing policy v3 (PRI-118, owner: pricing-team).
 MAX_DISCOUNT = 0.50
 
-# TODO: replace TIER_RATES with a DB lookup (PRI-482; blocked on legal).
+# TODO(pricing-team, PRI-482): replace TIER_RATES with a DB lookup; blocked on legal.
 # HACK: upstream gem swallows timeouts (repo/issue#412); retry once until patched.
 # OPTIMIZE: N+1 on associations.each; p95 = 840ms. Preload when list > 50.
 ```

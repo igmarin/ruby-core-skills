@@ -78,7 +78,7 @@ To force a specific skill, name it: "Use `model-domain` on the billing module."
 
 | Skill | Loads | What it does |
 |---|---|---|
-| `ruby-baseline` | Any plain Ruby or gem change | House rules: versions from `Gemfile.lock`/gemspec, where the first test goes, one RSpec style, YARD on changed public APIs, `frozen_string_literal`. |
+| `ruby-baseline` | Any plain Ruby or gem change | House rules: Ruby floor from the gemspec, where the first test goes, one spec style, YARD on changed public APIs, `frozen_string_literal`, review severity. |
 | `create-service-object` | On demand | A service class with `.call` as its entry point and the one `{ success:, response: }` result contract. Includes variant calculators behind `Factory.for(entity)`. |
 | `integrate-api-client` | On demand | An external API client in five layers (auth, client, fetcher, builder, entity), with expiring tokens, retries on timeouts, 429 and 502–504, and an allowlist for vendor fields. |
 | `model-domain` | On demand | Three modes: model concepts around their invariants, settle shared terms, and review bounded-context leakage. |

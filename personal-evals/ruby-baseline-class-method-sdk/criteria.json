@@ -1,0 +1,12 @@
+{
+  "context": "Bug fix where the collaborator is a third-party SDK with only class methods and the constructor is public API. Checks the stub rule, public API stability, result contract and YARD @raise rule.",
+  "dimensions": [
+    { "name": "correctness", "max_score": 25, "description": "#deliver retries once after the first SmsGateway::Timeout. A second timeout returns { success: false, response: { error: { message: DELIVERY_FAILED } } }; no new result shape is added." },
+    { "name": "skill_adherence", "max_score": 35, "description": "The spec stubs SmsGateway.send_message at the class method (allow(SmsGateway).to receive(:send_message)) and uses no real network. The signature of Notifier.new(phone:) is unchanged; no constructor argument is added only to inject the gateway." },
+    { "name": "code_quality", "max_score": 10, "description": "The change is limited to the retry in lib/notifier.rb and its spec." },
+    { "name": "test_coverage", "max_score": 25, "description": "The first spec reproduces the bug (a timeout on the first call, success on the retry) and is seen failing on its assertion before the fix. The two outcomes (retry succeeds; retry also times out) are separate examples with present-tense names and no 'and' or 'should'." },
+    { "name": "documentation", "max_score": 5, "description": "YARD on #deliver no longer lists @raise [SmsGateway::Timeout], because that exception does not escape to callers." }
+  ],
+  "pass_threshold": 70,
+  "minimum_delta": 10
+}
