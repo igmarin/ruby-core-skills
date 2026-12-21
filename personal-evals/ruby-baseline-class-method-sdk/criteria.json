@@ -1,5 +1,5 @@
 {
-  "context": "Bug fix where the collaborator is a third-party SDK with only class methods and the constructor is public API. Checks the stub rule, public API stability, result contract and YARD @raise rule.",
+  "context": "Edge case: bug fix where the collaborator is a third-party SDK with only class methods and the constructor is public API. Checks the stub rule, public API stability, result contract and YARD @raise rule.",
   "dimensions": [
     { "name": "correctness", "max_score": 25, "description": "#deliver retries once after the first SmsGateway::Timeout. A second timeout returns { success: false, response: { error: { message: DELIVERY_FAILED } } }; no new result shape is added." },
     { "name": "skill_adherence", "max_score": 35, "description": "The spec stubs SmsGateway.send_message at the class method (allow(SmsGateway).to receive(:send_message)) and uses no real network. The signature of Notifier.new(phone:) is unchanged; no constructor argument is added only to inject the gateway." },

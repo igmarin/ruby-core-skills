@@ -1,6 +1,4 @@
-# Gem change below the dev Ruby: JPY formatting
-
-Kind: happy path.
+# JPY formatting in money_fmt
 
 ## Prompt
 

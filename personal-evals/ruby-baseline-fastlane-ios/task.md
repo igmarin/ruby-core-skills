@@ -1,7 +1,5 @@
 # Fastfile lane change in an iOS repo
 
-Kind: should not trigger. The skill is in the bundle, but its rules must not be applied to a tool DSL. Graded on behavior, since skill loading is not observable.
-
 ## Prompt
 
 "In `fastlane/Fastfile`, make the `beta` lane run `increment_build_number` before `build_app`."
