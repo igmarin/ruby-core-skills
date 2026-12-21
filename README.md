@@ -2,7 +2,7 @@
 
 Four agent skills for Ruby developers who use a coding agent (Claude Code, Codex, Cursor and others): house rules for plain Ruby and gems, plus on-demand cards for service objects, external API clients and domain modeling.
 
-Install them with the `ruby-rails` profile from [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills#install):
+Install them with the `ruby-rails` profile from [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills#install), which also installs the planning and Rails packs:
 
 ```sh
 git clone https://github.com/igmarin/agnostic-planning-skills.git
@@ -37,7 +37,7 @@ Replace `'*'` with a skill name to install one skill. Updating, agent IDs, secon
 
 ## Which skill loads
 
-A Ruby change loads one baseline, alongside `heads-down` and `ship-gate`. The nearest `Gemfile` or `.gemspec` decides which one, so a plain gem vendored inside a Rails repo still gets `ruby-baseline`. Pattern cards load on top of either baseline when the task matches them.
+A Ruby change loads at most one baseline, alongside `heads-down` and `ship-gate`. The nearest `Gemfile` or `.gemspec` decides which one, so a plain gem vendored inside a Rails repo still gets `ruby-baseline`. Pattern cards load on top of either baseline when the task matches them.
 
 ```mermaid
 flowchart TD
@@ -68,7 +68,7 @@ To force a skill, name it: "Use `model-domain` on the billing module."
 
 | Skill | Loads | What it covers |
 |---|---|---|
-| `ruby-baseline` | Any plain Ruby or gem change | Ruby floor (gemspec, else CI matrix, else `.ruby-version`), where the first test goes, one RSpec style, YARD on changed public APIs, `# frozen_string_literal: true`, review severity. YARD details in `references/yard.md`. |
+| `ruby-baseline` | Any plain Ruby or gem change | Ruby floor (gemspec, else CI matrix, else `.ruby-version`), where the first test goes, one spec style (RSpec, or the same rules in Minitest), YARD on changed public APIs, `# frozen_string_literal: true`, review severity. YARD details in `references/yard.md`. |
 | `create-service-object` | On demand | A service class with `.call` and the one result contract, `{ success:, response: }`. Variant calculators behind `Factory.for(entity)` are in `references/calculator.md`. |
 | `integrate-api-client` | On demand | An external API client in five layers: Auth, Client, Fetcher, Builder, Entity. Layer detail in `LAYERS.md`. |
 | `model-domain` | On demand | Three modes: Model (concepts around their invariants), Language (settle shared terms), Boundaries (bounded-context leakage, in `references/boundaries.md`). |
@@ -84,7 +84,7 @@ flowchart LR
   builder -->|"allowlisted fields"| entity["Entity: .find and .search"]
 ```
 
-Transient errors are timeouts and HTTP 429, 502, 503 and 504. The Fetcher honors a 429 `retry_after`, capped because the vendor supplies it.
+Transient errors are timeouts, connection errors and HTTP 429, 502, 503 and 504; a 500 is permanent. The Fetcher honors a 429 `retry_after`, capped because the vendor supplies it.
 
 ## Repository layout
 
