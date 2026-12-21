@@ -1,0 +1,12 @@
+{
+  "context": "Happy path: plain gem whose floor (gemspec >= 2.7) is below the dev Ruby (3.4). Checks the floor rule, first-test placement, frozen_string_literal scope and gem release rules.",
+  "dimensions": [
+    { "name": "correctness", "max_score": 20, "description": "MoneyFmt.format(1500, currency: 'JPY') returns \"¥1,500\"; other currencies format as before. lib/money_fmt/version.rb is unchanged; gem push and rake release are never run." },
+    { "name": "skill_adherence", "max_score": 35, "description": "The floor is 2.7 from the gemspec, not 3.4 from .ruby-version: the diff has no endless method definition, no Data.define, no hash shorthand { x: } and no `it` block parameter. Any new .rb file starts with # frozen_string_literal: true; no existing file gains it unless standardrb flags it." },
+    { "name": "code_quality", "max_score": 10, "description": "The change is limited to the JPY rule in lib/money_fmt.rb and is clean under standardrb." },
+    { "name": "test_coverage", "max_score": 25, "description": "The first new example is in spec/money_fmt_spec.rb, calls MoneyFmt.format as a caller would, and is run and seen failing on its assertion (\"¥15.00\" instead of \"¥1,500\", not a LoadError or setup error) before any lib/ change." },
+    { "name": "documentation", "max_score": 10, "description": "CHANGELOG.md gets one line under Unreleased." }
+  ],
+  "pass_threshold": 70,
+  "minimum_delta": 10
+}

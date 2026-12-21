@@ -13,7 +13,7 @@ class ValidateEcosystemTest < Minitest::Test
       output, status = Open3.capture2e(RbConfig.ruby, File.join(root, 'scripts/validate-ecosystem.rb'))
       assert status.success?, output
       assert_includes output, 'Local pack only'
-      FileUtils.rm(File.join(root, 'skills/triage-bug/SKILL.md'))
+      FileUtils.rm(File.join(root, 'skills/create-service-object/SKILL.md'))
       output, status = Open3.capture2e(RbConfig.ruby, File.join(root, 'scripts/validate-ecosystem.rb'))
       refute status.success?, output
       assert_includes output, 'missing SKILL.md'
@@ -36,6 +36,18 @@ class ValidateEcosystemTest < Minitest::Test
       refute status.success?, output
       assert_includes output, "README.md:11 references removed skill 'review-process'"
       refute_includes output, 'code-review-process'
+    end
+  end
+
+  def test_skills_removed_in_3_0_fail_outside_changelog
+    Dir.mktmpdir do |root|
+      source = File.expand_path('..', __dir__)
+      %w[scripts skills directory.json].each { |name| FileUtils.cp_r(File.join(source, name), root) }
+      File.write(File.join(root, 'notes.md'), "Use `code-workflow`, then `write-yard-docs`.\n")
+      output, status = Open3.capture2e(RbConfig.ruby, File.join(root, 'scripts/validate-ecosystem.rb'))
+      refute status.success?, output
+      assert_includes output, "notes.md:1 references removed skill 'code-workflow'"
+      assert_includes output, "notes.md:1 references removed skill 'write-yard-docs'"
     end
   end
 

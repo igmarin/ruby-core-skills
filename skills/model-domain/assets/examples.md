@@ -22,31 +22,29 @@ end
 # lib/orders/create_order.rb
 module Orders
   class CreateOrder
-    Result = Data.define(:success?, :order, :errors)
+    PRODUCT_NOT_FOUND = 'Product not found'
 
-    def self.call(**args) = new(**args).call
+    def self.call(...) = new(...).call
 
-    def initialize(user:, product_id:, quantity:)
-      @user, @product_id, @quantity = user, product_id, quantity
+    def initialize(user_id:, product_id:, quantity:, products:)
+      @user_id = user_id
+      @product_id = product_id
+      @quantity = quantity
+      @products = products
     end
 
     def call
-      product = Product.find(@product_id)
-      order = Order.new(user: @user, product: product, quantity: @quantity)
-      
-      if order.save
-        Result.new(success?: true, order: order, errors: [])
-      else
-        Result.new(success?: false, order: nil, errors: order.errors)
-      end
-    rescue ProductNotFoundError
-      Result.new(success?: false, order: nil, errors: ["Product not found"])
+      product = @products.find(@product_id)
+      return { success: false, response: { error: { message: PRODUCT_NOT_FOUND } } } unless product
+
+      order = Order.place(user_id: @user_id, product: product, quantity: @quantity)
+      { success: true, response: { order: { id: order.id, total_cents: order.total_cents } } }
     end
   end
 end
 ```
 
-- **Modeling choice:** Application service — coordinates persistence and follows up side effects for one use case.
+- **Modeling choice:** Application service — coordinates one use case. It returns the `create-service-object` result contract.
 - **Suggested home:** `lib/orders/create_order.rb`
 - **Avoid:** Callback chains on `Order` or leaking use-case orchestration.
 

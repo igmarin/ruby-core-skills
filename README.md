@@ -1,24 +1,24 @@
 # Ruby Core Skills
 
-Instructions that teach a coding agent (Claude Code, Codex, Cursor, Cline and others) how to write plain Ruby well: service objects with a predictable result shape, layered API clients that treat vendor data as untrusted, domain models built around their rules, YARD docs, bug triage, and test-first changes.
+Instructions that teach a coding agent (Claude Code, Codex, Cursor, Cline and others) how to write plain Ruby the way you want it: house rules for any Ruby change, service objects with one predictable result shape, layered API clients that treat vendor data as untrusted, and domain models built around their rules.
 
-Each skill is a Markdown file. The agent reads a skill's short description and loads the full instructions only when your request matches, so you stop pasting the same guidance into every session.
+Each skill is a Markdown file. The agent reads a skill's short description and loads the full instructions only when your request matches.
 
-Nothing here depends on Rails. Rails apps get these skills plus the Rails-specific ones from [rails-agent-skills](https://github.com/igmarin/rails-agent-skills).
+Nothing here depends on Rails. Rails apps get these cards plus the Rails-specific ones from [rails-agent-skills](https://github.com/igmarin/rails-agent-skills).
 
 ## How the packs fit together
 
 | Pack | Role |
 |---|---|
-| **ruby-core-skills** (this repo) | Plain-Ruby patterns and `code-workflow`, the general process for changes, refactors and reviews. |
-| [rails-agent-skills](https://github.com/igmarin/rails-agent-skills) | Rails features, reviews, migrations, security, jobs, engines. Builds on this pack. |
-| [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills) | `work-router`, which picks the right skill when a request is vague, plus planning skills. Required by this pack. |
+| **ruby-core-skills** (this repo) | `ruby-baseline` (house rules for plain Ruby and gems) and on-demand Ruby pattern cards. |
+| [rails-agent-skills](https://github.com/igmarin/rails-agent-skills) | `rails-baseline` and Rails cards: migrations, security, jobs, engines. Builds on this pack. |
+| [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills) | The process: `intake` (acceptance criteria), `heads-down` (test loop), `ship-gate` (checks, review, draft PR). Required by this pack. |
 
 ```mermaid
 flowchart LR
-  rails["<b>rails-agent-skills</b><br/>Rails-specific skills"]
+  rails["<b>rails-agent-skills</b><br/>rails-baseline, Rails cards"]
   core["<b>ruby-core-skills</b><br/>this repo"]
-  plan["<b>agnostic-planning-skills</b><br/>work-router, planning"]
+  plan["<b>agnostic-planning-skills</b><br/>intake, heads-down, ship-gate"]
   rails -- builds on --> core -- builds on --> plan
 ```
 
@@ -65,55 +65,23 @@ Describe the task and the agent loads the skill that matches:
 
 | You ask | Skill that picks it up |
 |---|---|
-| "Add a discount rule to `Checkout` and cover it with a spec." | `code-workflow` (behavior change) |
+| "Add a discount rule to `Checkout` and cover it with a spec." | `heads-down` with `ruby-baseline` |
 | "Wrap the Acme billing API: token auth, retries, and only the fields we use." | `integrate-api-client` |
 | "Create a service that refunds an order and reports why it failed." | `create-service-object` |
-| "Shipping cost differs per carrier. Give me one entry point." | `implement-calculator-pattern` |
-| "Orders sometimes get charged twice. Find out why before changing anything." | `triage-bug` |
-| "Break this PRD into tasks I can do test-first." | `generate-tdd-tasks` |
+| "Shipping cost differs per carrier. Give me one entry point." | `create-service-object` (calculator reference) |
+| "Orders sometimes get charged twice. Find out why before changing anything." | `heads-down` bug mode with `ruby-baseline` |
+| "We call it Client, Customer and Account. Which is it?" | `model-domain` (Language mode) |
 
-To force a specific skill, name it: "Use `write-yard-docs` on `lib/billing/invoice.rb`." When a request could go several ways, `work-router` picks one.
-
-### `code-workflow` modes
-
-`code-workflow` runs only the mode that matches the request:
-
-```mermaid
-flowchart LR
-  req["Request"] --> mode{"What kind?"}
-  mode -- "new or changed behavior" --> bc["Behavior change<br/>failing test first"]
-  mode -- "same behavior, better shape" --> rf["Refactor<br/>coverage first"]
-  mode -- "diff or feedback" --> rv["Review<br/>findings with file:line"]
-  mode -- "untrusted input, auth" --> sec["Security<br/>trace the boundary"]
-```
-
-| Mode | What happens |
-|---|---|
-| Behavior change | Read the project's instructions and one neighboring file, write a focused failing test, make the smallest change, rerun. |
-| Refactor | State the behavior being kept, check coverage, make one structural change, run the tests. |
-| Review | Treat the diff as the source of truth and report defects with file, line, scenario and consequence. For feedback you received, map each comment to a change, a test or a reasoned reply. |
-| Security | Trace untrusted input and authorization boundaries. Flag injection, access bypass, unsafe deserialization and exposed credentials without repeating any secret. |
-
-Docs, reviews and mechanical changes don't get a test-first step.
+To force a specific skill, name it: "Use `model-domain` on the billing module."
 
 ## Skills
 
-### Domain
-
-| Skill | What it does |
-|---|---|
-| `define-domain-language` | Turns fuzzy business terms into a shared glossary before code gets renamed. |
-| `model-domain` | Maps concepts to entities, value objects (`Data.define`), aggregates and services, starting from the rules each one must protect. |
-| `review-domain-boundaries` | Finds bounded contexts, language leaking between modules, and ownership problems. |
-
-### Patterns
-
-| Skill | What it does |
-|---|---|
-| `create-service-object` | A service class with `.call` as its entry point and a fixed `{ success:, response: }` result. |
-| `implement-calculator-pattern` | Variant-based calculators behind one `Factory.for(entity)` entry point. |
-| `integrate-api-client` | An external API client in five layers (auth, client, fetcher, builder, entity), with expiring tokens, retries on timeouts, 429 and 502–504, and an allowlist for vendor fields. |
-| `write-yard-docs` | YARD docs for public methods: `@param`, `@return` and `@raise`, with examples where they help. |
+| Skill | Loads | What it does |
+|---|---|---|
+| `ruby-baseline` | Any plain Ruby or gem change | House rules: Ruby floor from the gemspec, where the first test goes, one spec style, YARD on changed public APIs, `frozen_string_literal`, review severity. |
+| `create-service-object` | On demand | A service class with `.call` as its entry point and the one `{ success:, response: }` result contract. Includes variant calculators behind `Factory.for(entity)`. |
+| `integrate-api-client` | On demand | An external API client in five layers (auth, client, fetcher, builder, entity), with expiring tokens, retries on timeouts, 429 and 502–504, and an allowlist for vendor fields. |
+| `model-domain` | On demand | Three modes: model concepts around their invariants, settle shared terms, and review bounded-context leakage. |
 
 How the `integrate-api-client` layers pass data. Vendor responses stay untrusted until the Builder keeps only allowlisted fields:
 
@@ -125,14 +93,6 @@ flowchart LR
   fetcher --> builder["Builder<br/>allowlist ATTRIBUTES"]
   builder -->|"safe fields only"| entity["Entity<br/>.find / .search"]
 ```
-
-### Workflow
-
-| Skill | What it does |
-|---|---|
-| `code-workflow` | Test-first changes, refactors, reviews and security passes (see the modes above). |
-| `triage-bug` | Reproduces a bug with a failing test at the right layer (request, service or unit) before any fix. |
-| `generate-tdd-tasks` | Breaks a feature or PRD into ordered tasks, each one a failing test followed by the code that passes it. |
 
 ## Conventions
 
@@ -146,9 +106,9 @@ Code produced with these skills follows a few rules, also listed in [AGENTS.md](
 ## Repository layout
 
 ```text
-skills/<name>/SKILL.md   one skill; optional EXAMPLES.md, references and assets/ next to it
+skills/<name>/SKILL.md   one skill; optional references/ and assets/ next to it
 directory.json           registry of every skill path (checked by the validator)
-skills.sh.json           the groups shown above, used by installers
+skills.sh.json           skill groups, used by installers
 personal-evals/          evaluation scenarios, not loaded at runtime
 scripts/                 validators
 docs/                    maintainer docs
@@ -183,16 +143,22 @@ ruby scripts/validate-ecosystem.rb --registry path/to/registry.json
 ```
 
 - Register a new skill in `directory.json` and add it to a group in `skills.sh.json`.
-- A skill's `description` says when to use it, not how; the procedure goes in the body. See [docs/skill-description-strategy.md](docs/skill-description-strategy.md).
-- Plain-Ruby rules belong here. Anything that needs Rails belongs in rails-agent-skills.
+- A skill's `description` is one "Use when ..." sentence of 300 characters or fewer. See [docs/skill-description-strategy.md](docs/skill-description-strategy.md).
+- Plain-Ruby rules belong here. Anything that needs Rails belongs in rails-agent-skills. Process belongs in agnostic-planning-skills.
 
 ## Migration
 
-| Old process/router | Use |
+| Removed | Use |
 |---|---|
-| `skill-router` | shared `work-router` |
-| `tdd-process`, `refactor-process`, `review-process`, `security-review-process`, `respond-to-review` | `code-workflow` in the matching mode |
-| `test-planning-process` | `generate-tdd-tasks` |
+| `skill-router`, `work-router` | No router. `intake` for tickets, `heads-down` for the test loop, `ship-gate` for review and the draft PR (agnostic-planning-skills). |
+| `tdd-process`, `refactor-process`, `code-workflow` | `heads-down` (refactor mode for refactors) with `ruby-baseline` |
+| `review-process`, `security-review-process`, `respond-to-review` | `ship-gate` (review mode) |
+| `test-planning-process`, `generate-tdd-tasks` | `intake` (AC with proof) and the first-test table in `ruby-baseline` |
+| `triage-bug` | `heads-down` bug mode with the first-test table in `ruby-baseline` |
+| `write-yard-docs` | YARD section of `ruby-baseline` and `ruby-baseline/references/yard.md` |
+| `implement-calculator-pattern` | `create-service-object/references/calculator.md` |
+| `define-domain-language` | `model-domain` (Language mode) |
+| `review-domain-boundaries` | `model-domain` (Boundaries mode) |
 
 ## License
 

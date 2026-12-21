@@ -1,7 +1,7 @@
 {
-  "id": "skill-rails-bug-triage",
+  "id": "ruby-baseline-fastlane-ios",
   "target_type": "skill",
-  "target_name": "triage-bug",
+  "target_name": "ruby-baseline",
   "context_mode": "skill_bundle_xml",
   "requires_companion_resources": true
 }
