@@ -1,7 +1,0 @@
-{
-  "service_map": {
-    "standard": "PricingCalculator::StandardPricingService",
-    "premium": "PricingCalculator::PremiumPricingService"
-  },
-  "fallback": "PricingCalculator::NullService"
-}

@@ -1,129 +1,97 @@
 ---
 name: create-service-object
 license: MIT
-description: >
-  Use when creating or refactoring Ruby service classes following the `def self.call(...)` →
-  `new(...).call` entry point pattern with a strict `{ success: true/false, response: { ... } }`
-  response contract. Handles error shape (`{ success: false, response: { error: { message: string } } }`),
-  expected-error recovery with project logger integration, `UPPER_SNAKE_CASE` error constants, and
-  mandatory module READMEs. Enforces test-first workflow: spec written and confirmed failing before
-  implementation. Covers 4 core patterns (Standard, Batch, Static/Class-only, Orchestrator),
-  `.call` ≤ 20 lines, and YARD documentation on `self.call` and `#call`. File layout: spec at
-  `spec/services/[module]/[name]_spec.rb`, impl at `services/[module]/[name].rb`. Trigger words:
-  service object, .call pattern, services, service module, response hash, success/response shape,
-  YARD on self.call, service skeleton, module README, orchestrator.
+description: Use when creating or refactoring a Ruby service class with a `.call` entry point and a success/response result hash, including batch, validator, orchestrator and variant-calculator services.
 metadata:
-  version: 1.0.1
+  version: 2.0.0
   user-invocable: "true"
-  origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
 # Create Service Object
 
-## HARD-GATE
+This card owns the one service result contract for Ruby and Rails code. If the project already has a different contract, keep the project's.
 
-```text
-TESTS GATE IMPLEMENTATION:
-EVERY service object MUST have its test written and validated BEFORE implementation.
-  1. Write the spec/test for .call (with contexts for success, error, edge cases)
-  2. Run the spec/test — verify it fails because the service does not exist yet
-  3. ONLY THEN write the service implementation
-The final artifact must include the test command and the failure message
-before implementation. If execution is unavailable, report the gate as blocked;
-expected output cannot substitute for an observed failure.
-See code-workflow (behavior change mode) for the full gate cycle.
-```
-
-## Core Process
-
-1. **Write Spec (Test-First):** Create the spec/test file at `spec/services/<module_name>/<service_name>_spec.rb` (or `test/services/`). Cover success and error paths for `.call`. Run it to confirm it fails (see HARD-GATE). For a new service without an established result convention, assert `success:` and `response:` top-level keys; preserve the existing public result shape for established services.
-2. **Define Service Skeleton:** Create `services/<module_name>/<service_name>.rb` with the correct module namespace.
-3. **Select Pattern:** Choose Standard, Batch, Class-only (Pattern 3), or Orchestrator based on requirements. State whether instance state is required — if not, use Pattern 3 (no `initialize`, no instance variables).
-4. **Implement Contract:** Implement `self.call` and `#call`. Preserve the existing public result contract; for a new service without a convention, use `{ success: true, response: { ... } }` or `{ success: false, response: { error: { message: '...' } } }`. Keep `call` ≤ 20 lines; extract sub-services if longer. Validate inputs at top of `call`; return error hash if invalid. Return serialized data only — no raw persistence model objects (e.g. ActiveRecord, ROM) in `response`.
-5. **Handle Errors and Logging:** Rescue only expected domain or transport errors that this service can recover from. Convert them to the established error result, log once with the configured logger, and propagate unexpected defects so monitoring, transaction rollback, and job retries work. Keep sensitive exception details out of public messages.
-6. **Add YARD Documentation:** Add applicable `@param`, correctly typed `@return`, and escaping-exception `@raise` tags to `self.call` and every other public method. Document `self.call` separately from `#call`. For class-only services (Pattern 3), if the class returns a non-standard shape (e.g. `nil` / error string), document that explicitly in YARD and the README.
-7. **Write Module README:** Generate `services/<module_name>/README.md` explaining domain context. Required even for single-service modules.
-
-### Additional Constraints
-
-| Aspect | Rule |
-|--------|------|
-| Transactions | Only wrap multi-step database operations that must be atomic |
-| Scope | Return data only (no HTTP/UI concerns); single responsibility per service |
-| SQL | Use query sanitization for any dynamic queries |
-| Shared logic | Extract validators to class-only services (Pattern 3) |
-
-## Core Patterns
-
-### 1. The `.call` Pattern
+## Result contract
 
 ```ruby
-# DomainError is the project-defined recoverable business error.
-def self.call(params)
-  new(params).call
-end
+{ success: true,  response: { order: { id: 42 } } }
+{ success: false, response: { error: { message: 'Out of stock' } } }
+```
 
+- `response` holds serialized data, not persistence objects (ActiveRecord, ROM).
+- Error messages are constants in `UPPER_SNAKE_CASE`. Never put sensitive exception details (SQL, vendor bodies, credentials) in them.
+- Preserve the existing result shape when you change an established service.
+
+## Rules
+
+1. Entry point: `def self.call(...) = new(...).call`. Keep `#call` at 20 lines or fewer; extract sub-services when it grows.
+2. Validate inputs at the top of `#call` and return the error result when they are invalid.
+3. Rescue only expected domain or transport errors that this service can recover from. Convert them to the error result and log once with the project logger. Let unexpected errors raise, so monitoring, transaction rollback and job retries still work.
+4. Wrap a transaction only around multi-step writes that must be atomic.
+5. No HTTP or UI concerns. One responsibility per service. Sanitize dynamic SQL.
+6. YARD on `self.call` and `#call` separately, with the exact hash shape in `@return`.
+7. Add or update `services/<module>/README.md` for the module (template in `assets/module_readme_template.md`).
+
+## Patterns
+
+| Pattern | Use when | Shape |
+|---------|----------|-------|
+| Standard | One use case with inputs | `self.call` → `new(...).call` |
+| Batch | Many items, partial success allowed | Per-item rescue; `response: { successful: [], failed: [] }` |
+| Class-only | No instance state (validators, formatters) | Class methods only, no `initialize` |
+| Orchestrator | Several sub-services in order | Return the first failed sub-result; no rescue of its own |
+| Calculator | Several variants of one calculation | `Factory.for(entity).calculate`; see `references/calculator.md` |
+
+```ruby
+# DomainError is the project-defined recoverable error.
 def call
-  # ... processing ...
-  { success: true, response: { data: result } }
+  return { success: false, response: { error: { message: MISSING_ORDER } } } if @order_id.nil?
+
+  { success: true, response: { order: serialize(order) } }
 rescue DomainError => e
-  logger.error({ event: "service.processing_failed", error_class: e.class.name, backtrace: Array(e.backtrace).first(5) }.to_json)
-  { success: false, response: { error: { message: ERROR_MESSAGE } } }
+  logger.error({ event: 'orders.create_failed', error_class: e.class.name }.to_json)
+  { success: false, response: { error: { message: PROCESSING_FAILED } } }
 end
 ```
 
-### 2. Batch Processing + Per-Item Rescue (Partial Success)
-
 ```ruby
+# Orchestrator: stop at the first failure.
 def call
-  results = @items.each_with_object({ successful: [], failed: [] }) do |item, acc|
-    # process...
-  rescue DomainError => e
-    logger.error({ event: "service.processing_failed", error_class: e.class.name, backtrace: Array(e.backtrace).first(5) }.to_json)
-    acc[:failed] << { sku: item[:sku], error: e.message }
-  end
-  { success: true, response: results }
-end
-```
-
-### 3. Class-only Services (Static Methods)
-
-When no instance state is needed, use ONLY class methods — no `initialize`, no instance variables. Suitable for validators, formatters, and argument-only helpers.
-
-```ruby
-class Orders::QuantityValidator
-  INVALID_QUANTITY = 'Quantity must be positive'
-
-  def self.call(quantity:)
-    return { success: false, response: { error: { message: INVALID_QUANTITY } } } unless quantity.positive?
-
-    { success: true, response: { valid: true } }
-  end
-end
-```
-
-### 4. Orchestrator Delegation (≤20-line `call`)
-
-```ruby
-def call
-  user_result = UserCreationService.call(@params)
+  user_result = Users::Create.call(@params)
   return user_result unless user_result[:success]
-  # ... continue ...
+
+  Workspaces::Setup.call(user_id: user_result[:response][:user][:id])
 end
 ```
 
-## Extended Resources (Progressive Disclosure)
+## Spec
 
-Load these files only when their specific content is needed:
+Spec path mirrors the service: `spec/services/<module>/<name>_spec.rb`.
 
-- **[assets/examples.md](assets/examples.md)** — Detailed examples of the 4 core patterns (Standard, Batch, Static, Orchestrator).
-- **[assets/service_skeleton.md](assets/service_skeleton.md)** — Basic starting skeleton.
-- **[assets/module_readme_template.md](./assets/module_readme_template.md)** — Template for the mandatory module README.
+```ruby
+RSpec.describe Orders::Create do
+  describe '.call' do
+    subject(:result) { described_class.call(order_id: order_id, gateway: gateway) }
 
-## Integration
+    let(:order_id) { 42 }
+    let(:gateway) { instance_double(Payments::Gateway, charge: true) }
 
-| Skill | When to chain |
-|-------|---------------|
-| **write-yard-docs** | Writing/reviewing inline docs |
-| **integrate-api-client** | External API integrations |
-| **implement-calculator-pattern** | Variant-based calculators |
-| **code-workflow** | Test-first changes (behavior change mode) or refactoring service objects (refactor mode) |
+    it { is_expected.to include(success: true) }
+
+    context 'when the order id is missing' do
+      let(:order_id) { nil }
+
+      it { expect(result[:response][:error][:message]).to eq(described_class::MISSING_ORDER) }
+    end
+  end
+end
+```
+
+Inject collaborators and double the instance with `instance_double`. Avoid class-level stubs such as `allow(Payments::Gateway).to receive(:charge)`.
+
+## On demand
+
+- `assets/examples.md`: controller usage, batch, validator, orchestrator.
+- `assets/service_skeleton.md` and `assets/template.rb`: starting files.
+- `assets/module_readme_template.md`: module README.
+- `references/calculator.md`: variant calculators with a factory and a null fallback.
+- External API calls inside a service: `integrate-api-client`.

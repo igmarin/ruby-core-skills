@@ -11,6 +11,7 @@ Purpose: Comprehensive reference skeleton showing all conventions. Use `template
 
 module ModuleName
   class ServiceName
+    MISSING_REQUIRED_KEY = 'Missing required_key'
     PROCESSING_FAILED = 'Processing could not be completed'
 
     # @param params [Hash] :required_key
@@ -25,7 +26,7 @@ module ModuleName
 
     # @return [Hash] { success: Boolean, response: Hash }
     def call
-      return { success: false, response: { error: { message: 'Missing required_key' } } } if @required_key.nil? || @required_key.to_s.empty?
+      return { success: false, response: { error: { message: MISSING_REQUIRED_KEY } } } if @required_key.nil? || @required_key.to_s.empty?
 
       result = database.transaction do
         # multi-step DB operations

@@ -14,6 +14,9 @@ class EcosystemValidator
   REMOVED_SKILLS = %w[
     skill-router tdd-process refactor-process review-process
     security-review-process respond-to-review test-planning-process
+    code-workflow generate-tdd-tasks implement-calculator-pattern define-domain-language
+    review-domain-boundaries triage-bug write-yard-docs
+    work-router create-prd plan-tickets apply-code-conventions
   ].freeze
   # Whole names only: hyphens count as part of a name, so `code-review-process` does not match.
   REMOVED_SKILL_PATTERN = /(?<![\w-])(?:#{REMOVED_SKILLS.map { |name| Regexp.escape(name) }.join('|')})(?![\w-])/

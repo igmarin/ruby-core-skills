@@ -1,7 +1,10 @@
 # Pack boundaries
 
-This pack owns Ruby language patterns and shared Ruby workflows. Rails-specific conventions and framework behavior live in `rails-agent-skills`; planning and profile selection live in `agnostic-planning-skills`.
+This pack owns Ruby language rules and patterns. Rails-specific conventions live in `rails-agent-skills`; planning, process and profiles live in `agnostic-planning-skills`.
 
-`directory.json` is the registry. `code-workflow` is the single Ruby process skill; use its mode for behavior changes, refactors, reviews, or security checks. Keep pattern cards focused and load optional examples only when needed.
+- `ruby-baseline` loads for any plain Ruby or gem change. It holds house rules only: versions, test boundary, RSpec style, YARD. In a Rails app, `rails-baseline` replaces it.
+- `heads-down` (test loop) and `ship-gate` (checks, review, draft PR) own the process. Cards here do not repeat it.
+- Pattern cards (`create-service-object`, `integrate-api-client`, `model-domain`) load on demand when the task matches.
+- `create-service-object` owns the single service result contract.
 
-Runtime rules belong in the selected skill. Repository-wide operating instructions belong in `AGENTS.md`; do not copy a shared contract into every prompt.
+`directory.json` is the registry. Keep optional examples in `assets/` or `references/` and load them only when needed.

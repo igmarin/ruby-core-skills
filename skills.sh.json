@@ -3,31 +3,25 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Domain",
-      "description": "Ruby domain language and design.",
+      "title": "Baseline",
+      "description": "House rules loaded for any plain Ruby or gem change.",
       "skills": [
-        "define-domain-language",
-        "review-domain-boundaries",
-        "model-domain"
+        "ruby-baseline"
       ]
     },
     {
       "title": "Patterns",
-      "description": "Ruby services, calculators, clients, and YARD.",
+      "description": "Service objects, calculators and API clients.",
       "skills": [
         "create-service-object",
-        "implement-calculator-pattern",
-        "integrate-api-client",
-        "write-yard-docs"
+        "integrate-api-client"
       ]
     },
     {
-      "title": "Workflow",
-      "description": "Bug triage, task breakdown, and mode-based engineering workflow.",
+      "title": "Domain",
+      "description": "Domain modeling, shared terms and boundary review.",
       "skills": [
-        "triage-bug",
-        "generate-tdd-tasks",
-        "code-workflow"
+        "model-domain"
       ]
     }
   ]

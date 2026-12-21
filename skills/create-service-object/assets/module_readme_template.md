@@ -1,6 +1,6 @@
 # Module README Template
 
-Every service module under `services/<module_name>/` MUST ship a `README.md` using this shape. One section per service in the module — even single-service modules get a README.
+Each service module under `services/<module_name>/` has a `README.md` in this shape, with one section per service. Single-service modules get one too.
 
 ```markdown
 # <ModuleName> Services
@@ -22,6 +22,6 @@ Brief paragraph: what business capability this module covers.
 
 ## Notes
 
-- Keep response shapes consistent with the response contract in `SKILL.md` (Core Process step 4).
+- Keep response shapes consistent with the result contract in `SKILL.md`.
 - List exception classes even when rescued internally — readers need the full surface.
-- For class-only services (Pattern 3, e.g. validators), document the actual return type (`nil` / error string) instead of the success/failure hash if that's what the class returns.
+- For class-only services (e.g. validators), document the actual return type (`nil` / error string) instead of the success/failure hash if that's what the class returns.

@@ -1,106 +1,74 @@
 ---
 name: model-domain
 license: MIT
-description: >
-  Use when modeling DDD concepts in Ruby: start from domain invariants and ownership before
-  choosing patterns (document each concept with its invariant example, e.g., cancelled→active
-  state transition guard, and patterns to avoid), prefer default Ruby classes over extra
-  abstractions, entity when identity matters, value object when equality by value is correct,
-  aggregate root guards state transitions as single entry point, domain service for behavior
-  spanning multiple entities, application service orchestrates one use case — hand off to
-  generate-tdd-tasks and code-workflow before implementation, and only add repository when
-  real persistence boundary exists. Covers mapping of entities, aggregates, value objects,
-  domain services, application services, repositories, and domain events without over-engineering.
+description: Use when deciding how to model Ruby domain concepts (entities, value objects, aggregates, services, events), when business terms are fuzzy or overloaded, or when reviewing bounded-context leakage between modules.
 metadata:
-  version: 1.0.0
+  version: 2.0.0
   user-invocable: "true"
-  origin: "Extracted from igmarin/rails-agent-skills v5.1.17"
 ---
 # Model Domain
 
-## Quick Reference
+Model real domain pressure, not DDD vocabulary. Every pattern choice needs a reason: an invariant, an ownership boundary, or a real coordination need.
 
-| DDD concept | Ruby default | Avoid by default | Typical home |
-|-------------|---------------------|------------------|--------------|
-| Entity | Plain class when persisted identity matters | Extra wrapper object with no added meaning | `models/` or project namespace |
-| Value object | `Data.define` (Ruby 3.2+) or PORO — equality by value; `Data` is only shallowly immutable, so dup and freeze mutable members (strings, arrays) in `initialize` | Shoving logic into helpers or primitives | `models/` or near the domain |
-| Aggregate root | The class that guards invariants and is the single entry point | Splitting invariants across multiple models/classes | `models/` or project namespace |
-| Domain service | PORO for behavior spanning multiple entities | Arbitrary model chosen just to hold code | `services/` |
-| Application service | Orchestrator for one use case | Fat controllers, callback chains, or leaking rules | `services/` |
-| Repository | Only when a real persistence boundary exists beyond simple data access | Repositories for every query | `repositories/` |
-| Domain event | Explicit object when multiple downstream consumers justify it | Callback-driven hidden side effects | `events/` or project namespace |
+Pick one mode. Modeling output is a design, not code: no implementation, migrations or service bodies unless the user asks to build.
 
-## HARD-GATE
+## Mode: Model (default)
+
+| Concept | Ruby default | Avoid |
+|---------|--------------|-------|
+| Entity | Plain class when identity matters | Wrapper objects that add no meaning |
+| Value object | `Data.define` (Ruby 3.2+) or a PORO; equality by value. `Data` is shallowly immutable, so dup and freeze mutable members | Logic in helpers or bare primitives |
+| Aggregate root | The one class that guards an invariant and every change to it | The same invariant enforced from several entry points |
+| Domain service | PORO for behavior that spans entities | Parking code on an arbitrary model |
+| Application service | One use case; follows `create-service-object` | Fat controllers, callback chains |
+| Repository | Only for a real persistence boundary | One repository per query |
+| Domain event | Only when several consumers need it | Events for one local callback |
+
+Order:
+
+1. List concepts from the business language.
+2. For each, name the invariant: what must stay true after any change, and what breaks under concurrent writes.
+3. Name the aggregate entry point that guards it.
+4. Keep behavior on the entity when it is cohesive. Extract a service only when behavior spans concepts.
+5. Pick the simplest home that matches repo conventions.
+
+Output one entry per concept: name, modeling choice, file path, invariant and owner, patterns to avoid, first behavior to test.
 
 ```text
-DO NOT introduce repositories, aggregates, or domain events just to sound "DDD".
-DO NOT fight simple Ruby defaults when a normal class or service expresses the domain clearly.
-ALWAYS start from domain invariants, ownership, and lifecycle before choosing a pattern.
-MODELING OUTPUT IS NOT IMPLEMENTATION: do not include Ruby implementation code,
-database migrations, or service bodies unless the user explicitly asks to move from
-modeling into build work.
+Order | aggregate root | lib/orders/order.rb
+Invariant: a cancelled order never becomes active; Order is the only entry point for status and line items.
+Avoid: OrderService holding place/cancel; OrderRepository without a non-standard store.
+First test: Order#cancel raises when already cancelled (spec/orders/order_spec.rb).
 ```
 
-## Core Process
+## Mode: Language
 
-**Core principle:** Model real domain pressure, not textbook DDD vocabulary.
+Use when terms are fuzzy, or one word means two things.
 
-### Modeling Order
+1. Collect nouns, states and events from the ticket, docs and code: `grep -rhE "^[[:space:]]*(class|module) [A-Z]" lib/ app/ --include="*.rb" | sort`.
+2. Group synonyms. Flag overloaded words; they often mark two bounded contexts.
+3. Pick one canonical business term per concept. Keep aliases only as migration notes.
+4. Output one table: canonical term, aliases, definition, invariant, context, open question.
+5. Rename code toward the canonical term in small steps, not in one large PR.
 
-1. **List domain concepts:** Entities, values, policies, workflows, and events from the ubiquitous language.
-2. **Identify invariants:** Ask: what must always be true after any state change? What breaks if two callers mutate the same state simultaneously? Decide which object or boundary must keep each rule true.
-3. **Choose the aggregate entry point:** Name the object that guards state transitions and consistency. Ask: is there exactly one place a caller must go to change this state?
-4. **Place behavior:** Keep behavior on the entity/aggregate when cohesive; extract a domain service only when behavior spans multiple concepts cleanly. Ask: does moving this out clarify ownership, or just spread it?
-5. **Pick project homes:** Choose the simplest directory location that matches the boundary and repo conventions.
-6. **Verify with tests:** Hand off to `generate-tdd-tasks` and `code-workflow` before implementation.
+Example: `Customer`, `Client` and `Account` used interchangeably. `Customer` is canonical, `Client` is a legacy alias, and `Account` is split because it means login credentials in Auth and a billing record in Finance.
 
-### Common Mistakes
+## Mode: Boundaries
 
-| Mistake | Reality |
-|---------|----------|
-| Turning every concept into a service | Many behaviors belong naturally on entities or value objects |
-| Treating aggregates as folder names only | Aggregates exist to protect invariants, not to look architectural |
-| Adding domain events for one local callback | Events justify their cost only when multiple downstream consumers exist |
-| Pattern choice justified only with "DDD says so" | The reason must be an invariant, ownership boundary, or clear coordination need |
-| Same invariant enforced from multiple unrelated entry points | Single aggregate root guards state transitions — one entry point per invariant |
-| New abstractions that increase indirection without clarifying ownership | If the boundary is unclear after modeling, the abstraction is premature |
+Use when reviewing module or context boundaries.
 
-## Extended Resources
+1. Start from entry points: controllers, jobs, services, APIs.
+2. Group flows by business capability, not by folder name.
+3. Find leakage with search before reading code. Commands are in `references/boundaries.md`.
+4. Decide which context owns each invariant, transition and side effect. Write it as: `Context X owns <capability>; Context Y must not <action>.`
+5. Propose the smallest credible fix (rename, wrap, extract, emit an event) before any large reorganization.
 
-- [assets/examples.md](assets/examples.md) — Worked examples for multi-aggregate domains using pure Ruby.
-- [assets/modeling_template.md](assets/modeling_template.md) — Blank output template for a single domain concept.
+Do not split a context unless the business boundary is explicit enough to name. A shared table does not prove a shared context. A large namespace is not automatically a context.
 
-> [!NOTE]
-> For Rails-specific DDD mapping (e.g. mapping ActiveRecord associations and migrations), see `model-domain` in `rails-agent-skills` when using the Rails pack.
+Finding format: severity, contexts involved, leaked term or ownership conflict, risk, smallest fix. Findings first, then open questions.
 
-## Output Style
+## On demand
 
-For each domain concept, return a compact entry covering:
-
-1. **Domain concept** — name from the ubiquitous language
-2. **Recommended modeling choice** — entity, value object, service, etc.
-3. **Suggested file path** — file location (e.g., `lib/` or `services/`)
-4. **Invariant or ownership reason** — the rule that must stay true and the exact object responsible for enforcing it
-5. **Patterns to avoid** — what not to reach for
-6. **Test handoff** — first behavior to verify, likely test/spec type, and that implementation is deferred until `generate-tdd-tasks` selects the test and `code-workflow` writes it
-7. **Next skill to chain** — e.g. `generate-tdd-tasks`
-
-### Inline Example — Order aggregate
-
-**Domain concept:** Order | **Modeling choice:** Aggregate root | **Suggested file path:** `lib/orders/order.rb`
-
-**Invariant:** An Order must never transition from `cancelled` back to `active`, and its total must always reflect current line items. `Order` is the single entry point; no external caller may mutate line items or status directly.
-
-**Avoid:** Do not extract an `OrderService` just to hold `place` and `cancel` — that behavior belongs on the aggregate. Do not introduce `OrderRepository` unless a non-standard database persistence backend is required.
-
-**Test handoff:** First behavior — `Order#cancel` raises when already cancelled. Spec type: unit model spec (`spec/orders/order_spec.rb`). Implementation deferred until `generate-tdd-tasks` selects this spec and `code-workflow` writes it.
-
-**Next:** `generate-tdd-tasks` to select the first failing spec for `Order#cancel`.
-
-## Integration
-
-| Skill | When to chain |
-|-------|---------------|
-| **define-domain-language** | When the terms are not clear enough to model yet |
-| **review-domain-boundaries** | When the modeling problem is really a context boundary problem |
-| **generate-tdd-tasks** | When the next step is choosing the best first failing spec |
+- `references/boundaries.md`: leak search commands, ownership-direction table, Billing/Fleet example.
+- `assets/examples.md`: value object, application service and event examples.
+- `assets/modeling_template.md` and `assets/mapping_schema.json`: optional JSON mapping output.
