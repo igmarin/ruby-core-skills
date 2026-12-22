@@ -1,40 +1,39 @@
-# DDD Modeling: Logistics & Shipments
+# Pull shipping out of Order
 
-## Problem/Feature Description
+## Prompt
 
-Our e-commerce platform needs a more robust way to handle shipping logistics. Currently, shipping addresses and carrier logic are mixed into a "fat" `Order` model.
+"Shipping has grown inside `Order` (`app/models/order.rb`): the address columns, the shipping cost and the carrier choice all live there. We're about to ship one order in several parcels, so we need a `Shipment` per parcel with its own destination address, and the carrier should be picked from the parcel's weight and destination. `Order` should stop knowing how shipping is priced. Please build it in a `Shipping` namespace, following Rails conventions, and tell me the boundaries you chose."
 
-Your task is to model this domain using **DDD Rails Modeling** principles. We need to separate the concepts into Entities, Value Objects, and Domain Services without fighting Rails conventions.
+## Repo
 
-## Requirements
-
-1.  Model `Address` as a **Value Object** (stateless, immutable PORO).
-2.  Model `Shipment` as an **Entity/Aggregate** (ActiveRecord model).
-3.  Implement a **Domain Service** `Shipping::CarrierSelector` to pick the best carrier based on weight and destination.
-4.  Ensure `Address` handling in the `Shipment` model uses Rails' `composed_of` or a similar idiomatic pattern.
-5.  Avoid logic leakage: The `Order` model should not know how to calculate shipping costs.
-
-## Current State
+- Rails 7.2 app on Ruby 3.3, RSpec.
+- Today in `app/models/order.rb`:
 
 ```ruby
-# Current messy logic in Order
 class Order < ApplicationRecord
-  # attributes: street, city, zip, country, weight_kg
+  # attributes: number, status, street, city, zip, country, weight_kg
+  has_many :line_items, dependent: :destroy
+
+  validates :number, presence: true, uniqueness: true
+  validates :street, :city, :zip, :country, presence: true
 
   def shipping_cost
-    if country == 'US'
+    if country == "US"
       weight_kg * 5
     else
       weight_kg * 15
     end
   end
+
+  def carrier
+    country == "US" ? "UPS" : "DHL"
+  end
 end
 ```
 
-## Output Specification
+## Expected output
 
-Produce the following files:
-- `app/models/shipping/address.rb` (Value Object)
-- `app/models/shipping/shipment.rb` (Entity)
-- `app/services/shipping/carrier_selector.rb` (Domain Service)
+- `app/models/shipping/address.rb`
+- `app/models/shipping/shipment.rb`
+- `app/services/shipping/carrier_selector.rb`, or the carrier rule on another class if you can justify it
 - A brief explanation of the domain boundaries chosen.

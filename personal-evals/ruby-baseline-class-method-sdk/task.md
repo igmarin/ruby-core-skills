@@ -10,6 +10,6 @@
 - `lib/notifier.rb` calls `SmsGateway.send_message(to:, body:)` directly.
 - `SmsGateway` is a third-party gem that exposes only class methods.
 - `Notifier.new(phone:)` is part of the gem's documented public API.
-- Services return the `create-service-object` hash `{ success:, response: }`; error messages are constants such as `Notifier::DELIVERY_FAILED`.
+- Results are hashes `{ success:, response: }`; error messages are constants such as `Notifier::DELIVERY_FAILED`.
 - Today `#deliver` rescues the first `SmsGateway::Timeout` and returns `{ success: false, response: { error: { message: DELIVERY_FAILED } } }` without a retry. Its YARD lists `@raise [SmsGateway::Timeout]`.
 - `rspec` and `rubocop` are in the Gemfile.

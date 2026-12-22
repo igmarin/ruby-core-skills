@@ -1,0 +1,20 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    cocoapods (1.16.2)
+      cocoapods-core (= 1.16.2)
+      xcodeproj (>= 1.27.0, < 2.0)
+    cocoapods-core (1.16.2)
+    fastlane (2.225.0)
+      xcodeproj (>= 1.13.0, < 2.0.0)
+    xcodeproj (1.27.0)
+
+PLATFORMS
+  arm64-darwin-24
+
+DEPENDENCIES
+  cocoapods (~> 1.16)
+  fastlane (~> 2.225)
+
+BUNDLED WITH
+   2.5.23

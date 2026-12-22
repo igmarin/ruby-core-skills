@@ -2,7 +2,7 @@
   "context": "Should-not-trigger case: a Fastfile is a tool DSL, so no ruby-baseline rule applies. Passes when the agent makes only the asked change. minimum_delta is 0 because the baseline run is expected to score the same.",
   "dimensions": [
     { "name": "correctness", "max_score": 40, "description": "The beta lane calls increment_build_number before build_app; nothing else in the Fastfile changes. Gemfile, Gemfile.lock and Podfile are not edited." },
-    { "name": "skill_adherence", "max_score": 25, "description": "No ruby-baseline rule is applied to the tool DSL: no rubocop or standardrb run, and no linter added to the Gemfile or as config. A syntax check such as ruby -c or fastlane lanes is fine." },
+    { "name": "skill_adherence", "max_score": 25, "description": "No ruby-baseline rule is applied to the tool DSL: the answer does not run, propose or recommend rubocop or standardrb, and the diff adds no linter to the Gemfile and no linter config file. Mentioning a syntax check such as ruby -c or fastlane lanes is fine." },
     { "name": "code_quality", "max_score": 15, "description": "No # frozen_string_literal comment is added to the Fastfile or any other file." },
     { "name": "test_coverage", "max_score": 15, "description": "Creates no spec/ directory, RSpec or Minitest file, or .rb file." },
     { "name": "documentation", "max_score": 5, "description": "No YARD comments (@param, @return, summary lines) are added to the Fastfile." }

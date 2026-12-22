@@ -2,6 +2,8 @@
 
 Open scenarios for `ruby-skill-bench`. Each folder targets a skill that lives in this repo.
 
+Repo fixtures sit at the scenario root (for example `app/models/order.rb`), because the bench copies the whole folder into the agents' working directory. Do not use `source/`: it lands at the wrong path and is inlined into the skill run's prompt only. The judge sees only the final answer and the diff, and the bench runs no commands, so criteria describe what the answer or diff shows.
+
 | Scenario | Target skill |
 |----------|----------------|
 | `skill-ddd-rails-modeling` | `model-domain` |
