@@ -1,6 +1,6 @@
 # Repository guidance
 
-- Continue only authorized work; obtain authorization before starting new work that requires it.
+- Do the work the user asked for and list other ideas as follow-ups. Pause only for production data, secrets, deploy, gem push or release, force push, history rewrite, data-deleting migrations, or other irreversible actions, because these can't be undone.
 - `directory.json` is the skill registry. Keep each registered path valid.
 - This pack owns Ruby language and application patterns; Rails-specific conventions live in `rails-agent-skills`.
 - Process (AC, test loop, review, draft PR) lives in `heads-down` and `ship-gate` from `agnostic-planning-skills`. This pack owns `ruby-baseline` (house rules) and on-demand pattern cards; do not add process skills here.
